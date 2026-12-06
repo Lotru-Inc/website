@@ -1,0 +1,205 @@
+---
+// The waitlist sign-up. Works as a plain form post without JavaScript; with it, the
+// result shows in place. Several can sit on one page.
+interface Props {
+  /** Shown above the field for screen readers and, when `showLabel`, everyone. */
+  label?: string
+  showLabel?: boolean
+  align?: 'start' | 'center'
+}
+
+const { label = 'Email address', showLabel = false, align = 'start' } = Astro.props
+const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
+---
+
+<form class:list={['waitlist', `waitlist-${align}`]} method="post" action="/api/waitlist" data-waitlist novalidate>
+  <label for={id} class:list={[showLabel ? 'waitlist-label' : 'visually-hidden']}>{label}</label>
+  <div class="waitlist-row">
+    <input
+      id={id}
+      class="waitlist-input"
+      type="email"
+      name="email"
+      required
+      maxlength="320"
+      autocomplete="email"
+      inputmode="email"
+      spellcheck="false"
+      placeholder="you@example.com"
+    />
+    <button class="pill pill-strong waitlist-button" type="submit">Join the waitlist</button>
+  </div>
+  <div class="waitlist-trap" aria-hidden="true">
+    <label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <p class="waitlist-status small" role="status" aria-live="polite" data-status></p>
+  <p class="waitlist-note small">We’ll only email you about Merlin. Unsubscribe any time.</p>
+</form>
+
+<style>
+  .waitlist {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .waitlist-center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .waitlist-label {
+    display: block;
+    margin-bottom: var(--lotru-space-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .waitlist-row {
+    display: flex;
+    gap: var(--lotru-space-2);
+    padding: 6px;
+    border: 1px solid var(--lotru-border);
+    border-radius: var(--lotru-radius-pill);
+    background: var(--fill);
+    transition: border-color var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  .waitlist-row:focus-within {
+    border-color: var(--border-strong);
+  }
+
+  .waitlist-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 0 0 18px;
+    border: 0;
+    background: transparent;
+    color: var(--lotru-text);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .waitlist-input::placeholder {
+    color: var(--lotru-text-faint);
+  }
+
+  .waitlist-input:focus {
+    outline: none;
+  }
+
+  .waitlist-button {
+    flex: none;
+  }
+
+  .waitlist-button[disabled] {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  .waitlist-trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .waitlist-status {
+    min-height: 1.5em;
+    margin-top: var(--lotru-space-3);
+    color: var(--lotru-text);
+  }
+
+  .waitlist-status:empty {
+    min-height: 0;
+    margin-top: 0;
+  }
+
+  .waitlist-status[data-tone='error'] {
+    color: var(--lotru-coral);
+  }
+
+  .waitlist-note {
+    margin-top: var(--lotru-space-3);
+    color: var(--lotru-text-soft);
+  }
+
+  .waitlist.is-done .waitlist-row,
+  .waitlist.is-done .waitlist-note {
+    display: none;
+  }
+
+  .waitlist.is-done .waitlist-status {
+    margin-top: 0;
+    font-size: 1.06rem;
+  }
+
+  @media (max-width: 480px) {
+    .waitlist-row {
+      flex-direction: column;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    .waitlist-input {
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1px solid var(--lotru-border);
+      border-radius: var(--lotru-radius-pill);
+      background: var(--fill);
+    }
+
+    .waitlist-input:focus {
+      border-color: var(--border-strong);
+    }
+  }
+</style>
+
+<script>
+  const MESSAGES = {
+    joined: 'You’re on the list. We’ll be in touch when Merlin is ready.',
+    invalid: 'That email address doesn’t look right. Check it and try again.',
+    unavailable: 'That didn’t go through on our end. Please try again in a moment.',
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-waitlist]')) {
+    const input = form.querySelector<HTMLInputElement>('input[name="email"]')!
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    const status = form.querySelector<HTMLElement>('[data-status]')!
+
+    const say = (text: string, tone: 'ok' | 'error' = 'ok') => {
+      status.textContent = text
+      status.dataset.tone = tone
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      if (!input.checkValidity()) {
+        say(MESSAGES.invalid, 'error')
+        input.focus()
+        return
+      }
+      button.disabled = true
+      say('Adding you…')
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        })
+        const result = await res.json().catch(() => ({ ok: false, error: 'unavailable' }))
+        if (result.ok) {
+          form.classList.add('is-done')
+          say(MESSAGES.joined)
+          return
+        }
+        say(MESSAGES[result.error as keyof typeof MESSAGES] ?? MESSAGES.unavailable, 'error')
+      } catch {
+        say(MESSAGES.unavailable, 'error')
+      } finally {
+        button.disabled = false
+      }
+    })
+  }
+</script>

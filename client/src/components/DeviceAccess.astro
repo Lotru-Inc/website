@@ -1,0 +1,110 @@
+---
+// An illustration of Merlin's device access: deny by default, chosen per device.
+const devices = [
+  { room: 'Living room', name: 'Lights', access: 'control' },
+  { room: 'Kitchen', name: 'Speaker', access: 'control' },
+  { room: 'Hallway', name: 'Thermostat', access: 'control' },
+  { room: 'Entrance', name: 'Front door lock', access: 'see' },
+  { room: 'Office', name: 'Camera', access: 'hidden' },
+] as const
+
+const label = { control: 'Can control', see: 'Can see', hidden: 'Hidden' }
+---
+
+<figure class="access card">
+  <figcaption class="access-head">
+    <span class="access-title">What Merlin can reach</span>
+    <span class="access-sub">Chosen by you, device by device</span>
+  </figcaption>
+  <ul class="access-list">
+    {
+      devices.map((d) => (
+        <li class="access-row">
+          <span class="access-device">
+            <span class="access-name">{d.name}</span>
+            <span class="access-room">{d.room}</span>
+          </span>
+          <span class:list={['access-tag', `is-${d.access}`]}>{label[d.access]}</span>
+        </li>
+      ))
+    }
+  </ul>
+</figure>
+
+<style>
+  .access {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .access-head {
+    display: grid;
+    gap: 2px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(251, 248, 244, 0.08);
+  }
+
+  .access-title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .access-sub {
+    font-size: 0.875rem;
+    color: var(--lotru-text-soft);
+  }
+
+  .access-list {
+    list-style: none;
+  }
+
+  .access-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 24px;
+  }
+
+  .access-row + .access-row {
+    border-top: 1px solid rgba(251, 248, 244, 0.06);
+  }
+
+  .access-device {
+    display: grid;
+    min-width: 0;
+  }
+
+  .access-name {
+    font-weight: 500;
+  }
+
+  .access-room {
+    font-size: 0.8rem;
+    color: var(--lotru-text-soft);
+  }
+
+  .access-tag {
+    flex: none;
+    padding: 4px 12px;
+    border: 1px solid var(--lotru-border);
+    border-radius: var(--lotru-radius-pill);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--lotru-text-soft);
+  }
+
+  .access-tag.is-control {
+    border-color: rgba(255, 178, 92, 0.45);
+    color: var(--lotru-amber);
+  }
+
+  .access-tag.is-see {
+    border-color: rgba(125, 147, 255, 0.45);
+    color: var(--lotru-periwinkle);
+  }
+
+  .access-tag.is-hidden {
+    border-style: dashed;
+  }
+</style>

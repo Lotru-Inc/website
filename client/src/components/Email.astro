@@ -1,0 +1,27 @@
+---
+// A mailto link to the contact address, assembled in the browser so the address never
+// appears verbatim in the HTML. Without JavaScript it reads "hello at lotru.com".
+import { EMAIL_DOMAIN, EMAIL_USER } from '../lib/site.js'
+
+interface Props {
+  subject?: string
+  class?: string
+  /** Link text. Defaults to the address itself. */
+  label?: string
+}
+
+const { subject, class: className, label } = Astro.props
+---
+
+<a class={className} data-email={EMAIL_USER} data-domain={EMAIL_DOMAIN} data-subject={subject}
+  >{label ?? `${EMAIL_USER} at ${EMAIL_DOMAIN}`}</a
+>
+
+<script>
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-email]')) {
+    const address = [a.dataset.email, a.dataset.domain].join('@')
+    const subject = a.dataset.subject ? `?subject=${encodeURIComponent(a.dataset.subject)}` : ''
+    a.href = `mailto:${address}${subject}`
+    if (a.textContent?.includes(' at ')) a.textContent = address
+  }
+</script>

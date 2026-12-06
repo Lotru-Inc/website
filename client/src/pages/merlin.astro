@@ -1,0 +1,430 @@
+---
+import Base from '../layouts/Base.astro'
+import WaitlistForm from '../components/WaitlistForm.astro'
+import DeviceAccess from '../components/DeviceAccess.astro'
+
+const abilities = [
+  { title: 'Runs your home', body: 'Lights, locks, climate, speakers and more, in plain words.' },
+  { title: 'Remembers what matters', body: 'Preferences, people, routines and plans, so you don’t repeat yourself.' },
+  { title: 'Knows what’s current', body: 'Searches the web when the answer may have changed, and says where it looked.' },
+  { title: 'Gets to the point', body: 'Warm and direct, like a capable friend. Short answers unless you want more.' },
+]
+
+const chat = [
+  { from: 'you', text: 'Turn off the kitchen lights. And my sister Ana is vegetarian, keep that in mind for Saturday.' },
+  { from: 'merlin', text: 'Kitchen lights are off. Noted on Ana, I’ll keep it in mind for Saturday.' },
+  { from: 'you', text: 'Is the front door locked?' },
+  { from: 'merlin', text: 'Yes, it’s locked.' },
+]
+
+const stays = ['Conversations', 'Memories', 'Device access', 'Accounts and keys']
+const leaves = [
+  { title: 'Thinking', body: 'The request Merlin is working on goes to the AI model that reasons about it.' },
+  { title: 'Web searches', body: 'When an answer depends on something current.' },
+]
+
+const steps = [
+  { title: 'Plug it in', body: 'Merlin runs on a small Lotru device that sits quietly at home.' },
+  { title: 'Bring your devices', body: 'It finds what you already have through Home Assistant, and you choose what it can use.' },
+  { title: 'Start asking', body: 'Tell it what you need. It learns how your home works as you go.' },
+]
+
+const faqs = [
+  {
+    q: 'When can I get Merlin?',
+    a: 'Merlin is in development. Join the waitlist and we’ll email you when it’s ready.',
+  },
+  {
+    q: 'Where is my data kept?',
+    a: 'On the Lotru device in your home: your conversations, what Merlin remembers, which devices it can reach, and the keys to your accounts. It isn’t stored on our servers.',
+  },
+  {
+    q: 'Does Merlin need the internet?',
+    a: 'Yes, to think and to search. Merlin uses a cloud AI model for reasoning, so the request it’s working on goes to that model. Everything Merlin keeps stays at home.',
+  },
+  {
+    q: 'Which devices does it work with?',
+    a: 'Anything Home Assistant supports, which covers thousands of devices and services, from lights and locks to thermostats, speakers and sensors. You choose which ones Merlin can see and control.',
+  },
+]
+---
+
+<Base
+  title="Merlin"
+  description="Merlin is a personal assistant that lives in your home. It runs your devices through Home Assistant, remembers what matters, and keeps what it knows on hardware you own."
+>
+  <header class="page-head">
+    <div class="wrap">
+      <span class="eyebrow">Merlin</span>
+      <h1 class="display">A personal assistant that <span class="glow">lives at home</span></h1>
+      <p class="lead">
+        Merlin runs your home, remembers what matters to you and answers just about anything, from a
+        small device that stays in your home. It’s in development now.
+      </p>
+      <p class="actions">
+        <a class="pill pill-strong" href="/waitlist">Join the waitlist</a>
+        <a class="pill" href="#how">How it works</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="ask">
+    <div class="wrap split">
+      <div>
+        <h2 id="ask" class="heading">Talk to it like a person</h2>
+        <p class="lead">No commands to memorize. Ask for what you want in your own words, and Merlin handles the rest.</p>
+        <ul class="abilities">
+          {
+            abilities.map((a) => (
+              <li>
+                <span class="dot" aria-hidden="true" />
+                <span>
+                  <strong>{a.title}.</strong> <span class="body-soft">{a.body}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <figure class="chat card" aria-label="An example conversation with Merlin">
+        {
+          chat.map((m) => (
+            <p class:list={['bubble', `from-${m.from}`]}>
+              <span class="visually-hidden">{m.from === 'you' ? 'You:' : 'Merlin:'}</span>
+              {m.text}
+            </p>
+          ))
+        }
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="private">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="private" class="heading">Private by design</h2>
+        <p class="lead">
+          Merlin keeps its records at home, on hardware you own. It only goes online to think and to
+          search, and everything it sends goes through one gate on the device, where it’s logged.
+        </p>
+      </div>
+      <div class="flow">
+        <div class="flow-home">
+          <span class="flow-label">Kept in your home</span>
+          <ul class="chips">
+            {stays.map((s) => <li class="chip">{s}</li>)}
+          </ul>
+        </div>
+        <div class="flow-gate" aria-hidden="true">
+          <span class="flow-line"></span>
+        </div>
+        <div class="flow-out">
+          <span class="flow-label">Goes out, only when needed</span>
+          <dl>
+            {
+              leaves.map((l) => (
+                <div class="flow-item">
+                  <dt>{l.title}</dt>
+                  <dd>{l.body}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="home" aria-labelledby="home-title">
+    <div class="wrap split">
+      <DeviceAccess />
+      <div>
+        <span class="eyebrow">Home Assistant native</span>
+        <h2 id="home-title" class="heading">Works with the home you already have</h2>
+        <p class="lead">
+          Merlin is built on Home Assistant, the open-source home platform that supports thousands of
+          devices and services. If you already run it, Merlin works with everything you’ve set up.
+        </p>
+        <p class="lead">
+          Nothing is shared by default. You choose which devices Merlin can see and which it can
+          control, and it can’t reach anything else.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-title" class="heading">Plug and play</h2>
+        <p class="lead">As easy to set up as any smart speaker.</p>
+      </div>
+      <ol class="grid steps">
+        {
+          steps.map((s, i) => (
+            <li class="card">
+              <span class="step-num">{i + 1}</span>
+              <h3 class="subheading">{s.title}</h3>
+              <p>{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq">
+    <div class="wrap faq-wrap">
+      <h2 id="faq" class="heading">Questions</h2>
+      <div class="faq">
+        {
+          faqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="join">
+    <div class="wrap">
+      <div class="panel join">
+        <div>
+          <h2 id="join" class="heading">Be first to meet Merlin</h2>
+          <p class="lead">We’ll email you when it’s ready, and not before.</p>
+        </div>
+        <WaitlistForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .abilities {
+    display: grid;
+    gap: var(--lotru-space-4);
+    margin-top: var(--lotru-space-8);
+    list-style: none;
+  }
+
+  .abilities li {
+    display: flex;
+    gap: var(--lotru-space-3);
+    align-items: baseline;
+  }
+
+  .abilities .dot {
+    transform: translateY(2px);
+  }
+
+  /* ---- example conversation ---- */
+
+  .chat {
+    display: grid;
+    gap: var(--lotru-space-3);
+  }
+
+  .bubble {
+    max-width: 85%;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 18px;
+    line-height: 1.45;
+  }
+
+  .card .bubble {
+    margin-top: 0;
+  }
+
+  .from-you {
+    justify-self: end;
+    border-bottom-right-radius: 6px;
+    background: rgba(251, 248, 244, 0.1);
+    color: var(--lotru-text);
+  }
+
+  .from-merlin {
+    justify-self: start;
+    border: 1px solid var(--lotru-border);
+    border-bottom-left-radius: 6px;
+    color: var(--lotru-text);
+  }
+
+  /* ---- what stays, what goes ---- */
+
+  .flow {
+    display: grid;
+    grid-template-columns: 1.3fr auto 1fr;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .flow-label {
+    display: block;
+    margin-bottom: var(--lotru-space-4);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--lotru-text-soft);
+  }
+
+  .flow-home {
+    padding: clamp(24px, 3vw, 36px);
+    border-radius: var(--lotru-radius-lg);
+    background: var(--lotru-surface);
+    border: 1px solid rgba(251, 248, 244, 0.08);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lotru-space-2);
+    list-style: none;
+  }
+
+  .chip {
+    padding: 8px 16px;
+    border: 1px solid var(--lotru-border);
+    border-radius: var(--lotru-radius-pill);
+    font-weight: 500;
+  }
+
+  .flow-gate {
+    display: grid;
+    place-items: center;
+    width: clamp(40px, 6vw, 88px);
+  }
+
+  .flow-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--lotru-amber), var(--lotru-rose), var(--lotru-periwinkle));
+  }
+
+  .flow-out {
+    padding: clamp(24px, 3vw, 36px);
+    border: 1px dashed var(--lotru-border);
+    border-radius: var(--lotru-radius-lg);
+  }
+
+  .flow-out dl {
+    display: grid;
+    gap: var(--lotru-space-4);
+  }
+
+  .flow-item dt {
+    font-weight: 600;
+  }
+
+  .flow-item dd {
+    margin-top: 2px;
+    font-size: 0.94rem;
+    color: var(--lotru-text-soft);
+  }
+
+  @media (max-width: 760px) {
+    .flow {
+      grid-template-columns: 1fr;
+    }
+
+    .flow-gate {
+      width: auto;
+      height: 40px;
+    }
+
+    .flow-line {
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--lotru-amber), var(--lotru-rose), var(--lotru-periwinkle));
+    }
+  }
+
+  /* ---- steps ---- */
+
+  .steps {
+    list-style: none;
+  }
+
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-bottom: var(--lotru-space-6);
+    border: 1px solid var(--lotru-border);
+    border-radius: 50%;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lotru-text-soft);
+  }
+
+  /* ---- questions ---- */
+
+  .faq-wrap {
+    display: grid;
+    gap: var(--lotru-space-8);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    align-items: start;
+  }
+
+  .faq {
+    grid-column: span 2;
+    border-top: 1px solid rgba(251, 248, 244, 0.08);
+  }
+
+  @media (max-width: 700px) {
+    .faq {
+      grid-column: auto;
+    }
+  }
+
+  .faq details {
+    border-bottom: 1px solid rgba(251, 248, 244, 0.08);
+  }
+
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 0;
+    font-size: 1.06rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary::after {
+    content: '+';
+    flex: none;
+    color: var(--lotru-text-soft);
+    font-weight: 400;
+    transition: transform var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  .faq details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  .faq details p {
+    max-width: 60ch;
+    padding-bottom: 20px;
+    color: var(--lotru-text-soft);
+  }
+
+  /* ---- join ---- */
+
+  .join {
+    display: grid;
+    gap: var(--lotru-space-8);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    align-items: center;
+  }
+</style>

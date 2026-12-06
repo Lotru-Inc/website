@@ -1,3 +1,14 @@
+---
+// lotru.com/brand: deliberately unlinked from the site and marked noindex. Everything on
+// it is generated from src/brand/brand.data.js, as are the files in ./[file].ts.
+import '../../brand/brand.css'
+import { renderBody } from '../../brand/render-html.js'
+import { tokensCss } from '../../brand/render-data.js'
+
+const body = renderBody()
+const tokens = tokensCss()
+---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -12,18 +23,19 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0a0908" />
-    <script>
+    <script is:inline>
       // Before first paint, so a saved theme never flashes the wrong one.
       try {
         var saved = localStorage.getItem('lotru-brand-theme')
         if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved
       } catch (e) {}
     </script>
-    <!--brand-tokens-->
-    <link rel="stylesheet" href="./brand.css" />
-    <script type="module" src="./brand.js"></script>
+    <style is:global set:html={tokens}></style>
   </head>
   <body>
-    <!--brand-body-->
+    <Fragment set:html={body} />
+    <script>
+      import '../../brand/brand.js'
+    </script>
   </body>
 </html>

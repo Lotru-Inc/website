@@ -1,0 +1,240 @@
+/* The home page hero: the ring of light, the tagline and the hidden contact card. */
+
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(20px, 4vh, 40px);
+  min-height: calc(100svh - var(--header-h));
+  padding: clamp(8px, 3vh, 32px) var(--gutter) clamp(48px, 9vh, 96px);
+  text-align: center;
+  /* The ring's glow canvas is wider than a phone screen. Clip it sideways only, so the
+     glow can still fall softly below the hero. */
+  overflow-x: clip;
+}
+
+/* ---------- ring ---------- */
+
+/* One opaque canvas on black, sized to the ring and its glow and moved over the slot
+   from JS, relative to .hero. Screening it onto the page drops the black, so the real
+   page background shows around the glow (canvas pixels and CSS colours aren't colour-
+   managed alike). It may hang past the viewport's sides; .hero clips that. See Ring.jsx. */
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.ring-slot {
+  position: relative;
+  width: min(58vmin, 440px, 44svh);
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.message {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  transition:
+    opacity 0.7s var(--lotru-ease),
+    filter 0.7s var(--lotru-ease),
+    transform 0.7s var(--lotru-ease);
+}
+
+.is-open .message {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+/* ---------- the hidden door ---------- */
+
+/* Invisible hit area over the ring. The only hint is the cursor and the ring brightening. */
+.knock {
+  position: absolute;
+  inset: 11%;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.knock:focus-visible {
+  outline: 1px solid rgba(251, 248, 244, 0.3);
+  outline-offset: 10px;
+}
+
+.is-open .knock {
+  visibility: hidden;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.hello {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5cqw;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(8px);
+  transition:
+    opacity 0.4s var(--lotru-ease),
+    transform 0.4s var(--lotru-ease),
+    filter 0.4s var(--lotru-ease),
+    visibility 0s linear 0.4s;
+}
+
+.is-open .hello {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.9s var(--lotru-ease) 0.25s,
+    transform 0.9s var(--lotru-ease) 0.25s,
+    filter 0.9s var(--lotru-ease) 0.25s,
+    visibility 0s;
+}
+
+.hello-title {
+  display: grid;
+  font-size: 8.6cqw;
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.hello-glow {
+  padding-bottom: 0.08em;
+  background: var(--lotru-gradient-glow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hello-email {
+  min-width: 12em;
+  padding: 0.75em 1.35em;
+  border: 1px solid var(--lotru-border);
+  border-radius: var(--lotru-radius-pill);
+  background: var(--fill);
+  color: var(--lotru-text);
+  font-size: clamp(0.85rem, 3.4cqw, 1rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.hello-email:hover,
+.hello-email:focus-visible {
+  background: var(--fill-hover);
+  border-color: var(--border-strong);
+  outline: none;
+}
+
+.hello-close {
+  border: 0;
+  background: none;
+  color: var(--lotru-text-soft);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.hello-close:hover,
+.hello-close:focus-visible {
+  color: var(--lotru-text);
+  outline: none;
+}
+
+/* ---------- tagline ---------- */
+
+.tagline {
+  font-size: clamp(2.2rem, 5.4vw, 4.5rem);
+  font-weight: 620;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.tagline span {
+  display: block;
+  opacity: 0;
+  animation: rise 1.6s var(--lotru-ease) forwards;
+}
+
+.tagline-lead {
+  color: var(--lotru-text);
+  animation-delay: 1.7s !important;
+}
+
+.tagline-glow {
+  /* Rounded line, matching the logo's typeface. */
+  font-family: var(--lotru-font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  /* The "y" reaches well below the line box; pad so the clipped gradient covers it,
+     then pull the following content back up by the same amount. */
+  padding-bottom: 0.44em;
+  margin-bottom: -0.36em;
+  background: var(--lotru-gradient-glow);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* The shimmer (background-position) is driven from the ring's frame loop in
+     Hero.jsx, so it shares the ring's frame budget instead of repainting every vsync. */
+  animation-delay: 2.1s !important;
+}
+
+.hero-lead {
+  max-width: 34rem;
+  margin-top: clamp(16px, 2.4vh, 24px);
+  font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--lotru-text-soft);
+  text-wrap: balance;
+  opacity: 0;
+  animation: rise 1.6s var(--lotru-ease) 2.5s forwards;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--lotru-space-3);
+  margin-top: clamp(20px, 3vh, 32px);
+  opacity: 0;
+  animation: fade 2s var(--lotru-ease) 2.8s forwards;
+}
+
+@media (max-width: 600px) {
+  .ring-slot {
+    width: min(80vw, 42svh);
+  }
+
+  .tagline {
+    font-size: clamp(2.4rem, 11.5vw, 3.4rem);
+  }
+}

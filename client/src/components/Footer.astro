@@ -1,0 +1,42 @@
+---
+import Logo from './Logo.jsx'
+import Email from './Email.astro'
+import { getPosts } from '../lib/content'
+import { TAGLINE } from '../lib/site.js'
+
+const posts = await getPosts()
+const year = new Date().getFullYear()
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand-link" href="/" aria-label="Lotru home"><Logo /></a>
+        <p>{TAGLINE}</p>
+      </div>
+      <nav class="footer-col" aria-labelledby="footer-product">
+        <h2 id="footer-product">Product</h2>
+        <ul>
+          <li><a href="/merlin">Merlin</a></li>
+          <li><a href="/waitlist">Join the waitlist</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-company">
+        <h2 id="footer-company">Company</h2>
+        <ul>
+          <li><a href="/about">About</a></li>
+          <li><a href="/careers">Careers</a></li>
+          {posts.length > 0 && <li><a href="/blog">Blog</a></li>}
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2 id="footer-contact">Contact</h2>
+        <ul aria-labelledby="footer-contact">
+          <li><Email /></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">© {year} Lotru</p>
+  </div>
+</footer>

@@ -2,9 +2,9 @@
 Build the lotru wordmark: Fredoka (weight 600) letters, with the "o" replaced by the ring of light.
 
 Outputs
-  client/public/brand/logos/lotru-logo-on-dark.svg      standalone logo for dark backgrounds
-  client/public/brand/logos/lotru-logo-on-light.svg     standalone logo for light backgrounds
-  client/src/logo-geometry.json                         letter outlines + ring geometry for the site's <Logo /> component
+  client/public/brand/logos/lotru-logo-on-dark.svg    standalone logo for dark backgrounds
+  client/public/brand/logos/lotru-logo-on-light.svg   standalone logo for light backgrounds
+  client/src/components/logo-geometry.json            letter outlines + ring geometry for the site's <Logo /> component
 
 Rules (the "Pure" concept):
   - ring diameter = the font's x-height (from "u") + 4% overshoot, like a real round letter
@@ -45,7 +45,7 @@ ap.add_argument("--axis", action="append", default=[], metavar="TAG=VALUE", help
 ap.add_argument("--soften", type=float, default=0.0, help="round the letter corners: round-join outline width in em")
 ap.add_argument("--tracking", type=float, default=0.0, help="letter-spacing in em (like CSS)")
 ap.add_argument("--svg-dir", type=Path, default=ROOT / "client/public/brand/logos")
-ap.add_argument("--geometry", type=Path, default=ROOT / "client/src/logo-geometry.json")
+ap.add_argument("--geometry", type=Path, default=ROOT / "client/src/components/logo-geometry.json")
 ap.add_argument("--favicon", type=Path, help="also write the ring on its own as a favicon SVG")
 ap.add_argument("--touch-icon-svg", type=Path, help="also write a 180px home-screen icon SVG (ring on dark)")
 args = ap.parse_args()

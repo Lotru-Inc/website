@@ -49,7 +49,7 @@ export const semantic = [
 ]
 
 // The ring's own palette, walked clockwise. It belongs to the logo and is separate from the
-// accents. Must match brand/build_logo.py and STOPS in client/src/Ring.jsx.
+// accents. Must match brand/build_logo.py and STOPS in client/src/components/Ring.jsx.
 const ringStops = {
   dark: ['#ffb25c', '#ff7a59', '#f2618f', '#b77cf0', '#7d93ff', '#ffc77a', '#ffb25c'],
   light: ['#f39a3e', '#f0663b', '#db4585', '#9466ee', '#5f78f0', '#f0a040', '#f39a3e'],

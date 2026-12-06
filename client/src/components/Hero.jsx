@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Logo from './Logo'
 import Ring from './Ring'
+import { EMAIL_DOMAIN, EMAIL_USER } from '../lib/site.js'
 
 const HELLO_PATH = '/hello'
-// Assembled at runtime so the address never appears verbatim in the HTML.
-const EMAIL = ['hello', 'lotru.com'].join('@')
-const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("Let's chat")}`
 
 const isHelloPath = () => window.location.pathname.replace(/\/+$/, '') === HELLO_PATH
 
-// Slow back-and-forth drift of the "Finally Smart." gradient: 12s each way, eased,
-// starting once the line has risen in. Runs on the ring's clock (see Ring `onFrame`).
+// Slow back-and-forth drift of the glow line's gradient: 12s each way, eased, starting
+// once the line has risen in. Runs on the ring's clock (see Ring `onFrame`).
 const SHIMMER_DELAY = 2.1
 const SHIMMER_HALF_PERIOD = 12
 
-export default function App() {
+/**
+ * The home page hero: the ring of light, the tagline and the hidden door.
+ * Knocking on the ring (or opening /hello) turns it into a contact card.
+ */
+export default function Hero() {
   const slotRef = useRef(null)
   const knockRef = useRef(null)
   const emailRef = useRef(null)
@@ -23,7 +24,10 @@ export default function App() {
   const timers = useRef([])
   const returnFocus = useRef(false)
   const [open, setOpen] = useState(false)
-  const year = new Date().getFullYear()
+  // Assembled after hydration so the address never appears verbatim in the HTML.
+  const [email, setEmail] = useState(null)
+
+  useEffect(() => setEmail(`${EMAIL_USER}@${EMAIL_DOMAIN}`), [])
 
   const show = useCallback((value, { updateUrl = true } = {}) => {
     control.current.open = value
@@ -83,58 +87,59 @@ export default function App() {
     }
   }, [open])
 
+  const mailto = email ? `mailto:${email}?subject=${encodeURIComponent("Let's chat")}` : undefined
+
   return (
-    <div className={open ? 'site is-open' : 'site'}>
+    <section className={open ? 'hero is-open' : 'hero'} aria-label="Introduction">
       <Ring slotRef={slotRef} control={control} onFrame={shimmer} />
       {open && <div className="scrim" onClick={close} aria-hidden="true" />}
 
-      <main className="stage">
-        <h1 className="wordmark">
-          <Logo className="wordmark-logo" />
+      <div className="ring-slot" ref={slotRef}>
+        <button
+          ref={knockRef}
+          type="button"
+          className="knock"
+          aria-label="Knock"
+          tabIndex={open ? -1 : 0}
+          onClick={knock}
+          onPointerEnter={() => { control.current.hover = true }}
+          onPointerLeave={() => { control.current.hover = false }}
+        />
+
+        <section
+          className="hello"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hello-title"
+          aria-hidden={!open}
+        >
+          <h2 id="hello-title" className="hello-title">
+            <span>Interested?</span>
+            <span className="hello-glow">Let’s chat.</span>
+          </h2>
+          <a ref={emailRef} className="hello-email" href={mailto} tabIndex={open ? 0 : -1}>
+            {email ?? ' '}
+          </a>
+          <button type="button" className="hello-close" onClick={close} tabIndex={open ? 0 : -1}>
+            Close
+          </button>
+        </section>
+      </div>
+
+      <div className="message" aria-hidden={open}>
+        <h1 className="tagline">
+          <span className="tagline-lead">Your home. Your data.</span>{' '}
+          <span ref={glowRef} className="tagline-glow">Finally smart.</span>
         </h1>
-
-        <div className="ring-slot" ref={slotRef}>
-          <button
-            ref={knockRef}
-            type="button"
-            className="knock"
-            aria-label="Knock"
-            tabIndex={open ? -1 : 0}
-            onClick={knock}
-            onPointerEnter={() => { control.current.hover = true }}
-            onPointerLeave={() => { control.current.hover = false }}
-          />
-
-          <section
-            className="hello"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="hello-title"
-            aria-hidden={!open}
-          >
-            <h2 id="hello-title" className="hello-title">
-              <span>Interested?</span>
-              <span className="hello-glow">Let’s chat!</span>
-            </h2>
-            <a ref={emailRef} className="hello-email" href={MAILTO} tabIndex={open ? 0 : -1}>
-              {EMAIL}
-            </a>
-            <button type="button" className="hello-close" onClick={close} tabIndex={open ? 0 : -1}>
-              Close
-            </button>
-          </section>
+        <p className="hero-lead">
+          Meet Merlin, a personal assistant that lives in your home, runs the devices you
+          already have, and keeps what it knows to itself.
+        </p>
+        <div className="hero-actions">
+          <a className="pill pill-strong" href="/waitlist" tabIndex={open ? -1 : 0}>Join the waitlist</a>
+          <a className="pill" href="/merlin" tabIndex={open ? -1 : 0}>Meet Merlin</a>
         </div>
-
-        <div className="message" aria-hidden={open}>
-          <p className="tagline">
-            <span className="tagline-lead">Your Home. Your Data.</span>{' '}
-            <span ref={glowRef} className="tagline-glow">Finally Smart.</span>
-          </p>
-          <p className="soon">Coming soon</p>
-        </div>
-      </main>
-
-      <footer className="foot">© {year} Lotru</footer>
-    </div>
+      </div>
+    </section>
   )
 }

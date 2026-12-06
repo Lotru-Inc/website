@@ -1,18 +1,12 @@
 {
   "headers": [
     {
-      "source": "/brand/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
-    }
-  ],
-  "rewrites": [
-    {
       "source": "/brand",
-      "destination": "/brand/index.html"
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/brand/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
 }

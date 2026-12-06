@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.jsx'
+import { getPosts } from '../lib/content'
+
+const posts = await getPosts()
+const links = [
+  { href: '/merlin', label: 'Merlin' },
+  { href: '/about', label: 'About' },
+  { href: '/careers', label: 'Careers' },
+  ...(posts.length ? [{ href: '/blog', label: 'Blog' }] : []),
+]
+
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/'
+const current = (href: string) => (here === href || here.startsWith(`${href}/`) ? 'page' : undefined)
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-link" href="/" aria-label="Lotru home">
+      <Logo />
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul class="nav-links">
+        {links.map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}
+      </ul>
+      <a class="pill pill-small nav-cta" href="/waitlist" aria-current={current('/waitlist')}>Join the waitlist</a>
+      <details class="menu">
+        <summary aria-label="Menu"><span class="menu-icon"></span></summary>
+        <ul class="menu-panel">
+          <li><a href="/" aria-current={current('/') && here === '/' ? 'page' : undefined}>Home</a></li>
+          {links.map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}
+        </ul>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Close the small-screen menu on outside click or Escape.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')
+  if (menu) {
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false
+        menu.querySelector('summary')?.focus()
+      }
+    })
+  }
+</script>

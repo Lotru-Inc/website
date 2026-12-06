@@ -62,7 +62,11 @@ function supportsCanvasFilter() {
  *   No full-viewport layers, blend modes or CSS filters to redo every frame.
  * - The glow is blurred at 1/4 and 1/8 resolution.
  * - The loop draws at 60fps while something is happening, 30fps for the idle drift,
- *   and (with reduced motion) only when something changes.
+ *   and (with reduced motion) only when something changes. Nothing is drawn while the
+ *   ring is scrolled out of view.
+ *
+ * The canvas is absolutely positioned: put it inside a positioned element (the hero)
+ * so it scrolls with the page. See .ring in styles/hero.css.
  */
 export default function Ring({ slotRef, control, onFrame }) {
   const canvasRef = useRef(null)
@@ -104,7 +108,8 @@ export default function Ring({ slotRef, control, onFrame }) {
     let S = 0 // sharp ring area, CSS px square
     let size = 0 // output canvas (ring + glow), CSS px square
     let cx = 0, cy = 0
-    let boxX = NaN, boxY = NaN
+    let boxX = NaN, boxY = NaN // canvas position, in the positioned ancestor's px
+    let offX = 0, offY = 0 // that ancestor's position in the viewport
     let lastDraw = -Infinity
 
     const pointer = { x: 0, y: 0, active: false, last: -Infinity }
@@ -157,8 +162,11 @@ export default function Ring({ slotRef, control, onFrame }) {
       lastDraw = -Infinity // resizing cleared the canvases
     }
 
-    // Read the anchor every tick: cheap, and it survives font swaps and scrolling.
-    // Only touch the DOM when the ring has actually moved.
+    // Read the anchor every tick: cheap, and it survives font swaps and layout shifts.
+    // `cx`/`cy` are in viewport px, for the pointer maths. The canvas itself is placed
+    // in its positioned ancestor's px, so it scrolls with the page without lagging a
+    // frame behind. Only touch the DOM when the ring has actually moved.
+    // Returns false while the ring and its glow are off-screen, so nothing is drawn.
     const measure = () => {
       const rect = slotRef.current.getBoundingClientRect()
       if (rect.width !== slotW) {
@@ -167,13 +175,18 @@ export default function Ring({ slotRef, control, onFrame }) {
       }
       cx = rect.left + rect.width / 2
       cy = rect.top + rect.height / 2
+      const host = out.offsetParent?.getBoundingClientRect() ?? { left: 0, top: 0 }
       // Snap to device pixels so the ring never sits between pixels.
-      const x = Math.round((cx - size / 2) * dpr) / dpr
-      const y = Math.round((cy - size / 2) * dpr) / dpr
-      if (x === boxX && y === boxY) return
-      boxX = x
-      boxY = y
-      out.style.transform = `translate(${x}px, ${y}px)`
+      const x = Math.round((cx - size / 2) * dpr) / dpr - host.left
+      const y = Math.round((cy - size / 2) * dpr) / dpr - host.top
+      if (Math.abs(x - boxX) > 0.01 || Math.abs(y - boxY) > 0.01 || Number.isNaN(boxX)) {
+        boxX = x
+        boxY = y
+        out.style.transform = `translate(${x}px, ${y}px)`
+      }
+      offX = host.left
+      offY = host.top
+      return cy + size / 2 > 0 && cy - size / 2 < window.innerHeight
     }
 
     // Blur `g.src` into `g.dst`.
@@ -227,7 +240,7 @@ export default function Ring({ slotRef, control, onFrame }) {
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      measure()
+      if (!measure()) return // scrolled out of view: the next visible frame catches up
       const ctl = control.current
 
       // Skip this vsync if nothing needs a frame yet. Anything the page or the
@@ -296,8 +309,8 @@ export default function Ring({ slotRef, control, onFrame }) {
 
       // Ring centre, in the sharp canvas's CSS px
       const m = (size - S) / 2 // where the sharp canvas sits inside the output
-      const ox = cx - boxX - m + shift.x
-      const oy = cy - boxY - m + shift.y
+      const ox = cx - offX - boxX - m + shift.x
+      const oy = cy - offY - boxY - m + shift.y
       const r = R * (0.15 + 0.85 * wake) * grow * (1 - 0.045 * knock)
       const amt = Math.min(1.4, focus.amount + 0.35 * hover + 0.8 * knock) * wake
 
