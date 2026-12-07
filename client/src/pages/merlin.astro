@@ -1,186 +1,217 @@
 ---
+// The Merlin page. Every section after the hero follows one template: a hairline, an
+// eyebrow, the heading, a one-line lead directly under it, then the content below, all
+// on the same left edge. Nothing sits beside a heading, so it's always clear which text
+// belongs to which heading.
 import Base from '../layouts/Base.astro'
 import WaitlistForm from '../components/WaitlistForm.astro'
-import MerlinDemo from '../components/MerlinDemo.jsx'
 
 const abilities = [
-  { title: 'Runs your home', body: 'Lights, locks, climate, speakers and more, in plain words.' },
-  { title: 'Remembers what matters', body: 'Preferences, people, routines and plans, so you don’t repeat yourself.' },
-  { title: 'Knows what’s current', body: 'Searches the web when the answer may have changed, and says where it looked.' },
-  { title: 'Gets to the point', body: 'Warm and direct, like a capable friend. Short answers unless you want more.' },
+  {
+    title: 'Knows your day',
+    body: 'Connect your email and calendar, and it can tell you who RSVP’d, when your first meeting is, or what that delivery email said.',
+  },
+  {
+    title: 'Speaks up first',
+    body: 'A garage left open, a flight that moved, a bill that’s due. Merlin notices and tells you.',
+  },
+  { title: 'Remembers what matters', body: 'Preferences, people and routines, so you never repeat yourself.' },
+  { title: 'Knows what’s current', body: 'Searches the web when the answer may have changed.' },
 ]
 
+// Merlin speaks first: the proactive nudge is the point of the example.
 const chat = [
-  { from: 'you', text: 'Turn off the kitchen lights. And my sister Ana is vegetarian, keep that in mind for Saturday.' },
-  { from: 'merlin', text: 'Kitchen lights are off. Noted on Ana, I’ll keep it in mind for Saturday.' },
-  { from: 'you', text: 'Is the front door locked?' },
-  { from: 'merlin', text: 'Yes, it’s locked.' },
+  { from: 'merlin', text: 'Heads up: the garage has been open for 20 minutes. Want me to close it?' },
+  { from: 'you', text: 'Please. Did Bryan ever RSVP for Saturday?' },
+  { from: 'merlin', text: 'Garage is closed. Bryan said yes this morning, so that’s eight. Ana’s vegetarian, so I’ll keep that in mind for the menu.' },
 ]
 
-const stays = ['Conversations', 'Memories', 'Device access', 'Accounts and keys']
-const leaves = [
-  { title: 'Thinking', body: 'The request Merlin is working on goes to the AI model that reasons about it.' },
-  { title: 'Web searches', body: 'When an answer depends on something current.' },
+const kept = ['Conversations', 'Memories', 'Device access', 'Accounts and keys']
+const sent = [
+  {
+    title: 'Thinking',
+    body: 'Requests go to the AI model you choose. Use a local model, through any OpenAI-compatible API such as Ollama, and those requests stay on your device too.',
+  },
+  { title: 'Web searches', body: 'Only when an answer depends on something current.' },
 ]
 
-const steps = [
-  { title: 'Plug it in', body: 'Merlin runs on a small Lotru device that sits quietly at home.' },
-  { title: 'Bring your devices', body: 'It finds what you already have through Home Assistant, and you choose what it can use.' },
-  { title: 'Start asking', body: 'Tell it what you need. It learns how your home works as you go.' },
+// Home phrases you'd say to a person, not a command parser.
+const phrasings = [
+  'Make it cozy in here.',
+  'I’m heading to bed.',
+  'Is everyone home?',
+  'Why is it so warm upstairs?',
+  'Remind me to water the plants when I get home.',
+  'What did I miss today?',
 ]
 
+// Targeted at the person we're building for first: an AI-forward Home Assistant user
+// who cares about privacy.
 const faqs = [
   {
-    q: 'When can I get Merlin?',
-    a: 'Merlin is in development. Join the waitlist and we’ll email you when it’s ready.',
+    q: 'How is Merlin different from Home\u00a0Assistant’s Assist?',
+    a: 'Assist is great at commands. Merlin is a full assistant: it remembers, connects to your email and calendar, searches the web, and speaks up on its own. It works alongside your Home Assistant setup, using the entities you choose to expose.',
   },
   {
-    q: 'Where is my data kept?',
-    a: 'On the Lotru device in your home: your conversations, what Merlin remembers, which devices it can reach, and the keys to your accounts. It isn’t stored on our servers.',
+    q: 'Which AI model does it use?',
+    a: 'Your choice. Merlin comes ready to go with a model set up for it. Or bring your own API key, including a local model through any OpenAI-compatible API, such as Ollama.',
   },
   {
-    q: 'Does Merlin need the internet?',
-    a: 'Yes, to think and to search. Merlin uses a cloud AI model for reasoning, so the request it’s working on goes to that model. Everything Merlin keeps stays at home.',
+    q: 'What stays on my device, and what leaves?',
+    a: 'Your conversations, Merlin’s memory, its device access and your account keys stay on a device you own. Requests go out only to the model you choose and for web searches, and everything that leaves is logged so you can see it.',
   },
   {
-    q: 'Which devices does it work with?',
-    a: 'Anything Home Assistant supports, which covers thousands of devices and services, from lights and locks to thermostats, speakers and sensors. You choose which ones Merlin can see and control.',
+    q: 'What can Merlin see and control?',
+    a: 'Only what you allow. Nothing is shared by default. For each entity you choose whether Merlin can control it, only see it (so it can answer “is the door locked?” but never unlock it), or not know it exists at all.',
+  },
+  {
+    q: 'When can I get it?',
+    a: 'Merlin is in early alpha. Join the waitlist and we’ll let you know as soon as you can try it.',
   },
 ]
+
+const mark = '/brand/logos/lotru-mark-on-dark.svg'
 ---
 
 <Base
   title="Merlin"
-  description="Merlin is a personal assistant that lives in your home. It runs your devices through Home Assistant, remembers what matters, and keeps what it knows on hardware you own."
+  description="Merlin is an AI assistant built for Home Assistant. It keeps up with your email and calendar, speaks up before you ask, runs your home, and keeps what it learns on a device you own. Open source at beta."
 >
-  <header class="page-head">
-    <div class="wrap">
-      <span class="eyebrow">Merlin</span>
-      <h1 class="display">A personal assistant that <span class="glow">lives at home</span></h1>
-      <p class="lead">
-        Merlin runs your home, remembers what matters to you and answers just about anything, from a
-        small device that stays in your home. It’s in development now.
-      </p>
-      <p class="actions">
-        <a class="pill pill-strong" href="/waitlist">Join the waitlist</a>
-        <a class="pill" href="#how">How it works</a>
-      </p>
+  <header class="page-head m-hero">
+    <div class="wrap m-hero-grid">
+      <div class="m-hero-text">
+        <span class="eyebrow">Merlin</span>
+        <h1 class="display">The AI assistant built for <span class="glow">Home Assistant</span></h1>
+        <p class="lead">
+          Merlin keeps up with your email and calendar, speaks up before you have to ask, and runs
+          your home. What it learns about your life is kept on a device you own.
+        </p>
+        <p class="actions">
+          <a class="pill pill-strong" href="/waitlist">Join the waitlist</a>
+        </p>
+        <p class="m-status">Early alpha. Open source at beta.</p>
+      </div>
+      <figure class="m-chat" aria-label="An example conversation with Merlin">
+        <div class="m-chat-card">
+          {
+            chat.map((m) => (
+              <p class:list={['m-bubble', `from-${m.from}`]}>
+                <span class="visually-hidden">{m.from === 'you' ? 'You:' : 'Merlin:'}</span>
+                {m.text}
+              </p>
+            ))
+          }
+        </div>
+        <figcaption>An example conversation</figcaption>
+      </figure>
     </div>
   </header>
 
-  <section class="section" aria-labelledby="ask">
-    <div class="wrap split">
-      <div>
-        <h2 id="ask" class="heading">Talk to it like a person</h2>
-        <p class="lead">No commands to memorize. Ask for what you want in your own words, and Merlin handles the rest.</p>
-        <ul class="abilities">
-          {
-            abilities.map((a) => (
-              <li>
-                <span class="dot" aria-hidden="true" />
-                <span>
-                  <strong>{a.title}.</strong> <span class="body-soft">{a.body}</span>
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      <figure class="chat card" aria-label="An example conversation with Merlin">
+  <section class="m-section" aria-labelledby="smart">
+    <div class="wrap">
+      <header class="m-head">
+        <span class="eyebrow">Intelligence</span>
+        <h2 id="smart" class="heading">An assistant that pays attention</h2>
+        <p class="lead">Merlin knows your day, notices what changes, and tells you before you think to ask.</p>
+      </header>
+      <ul class="m-list m-list-2">
         {
-          chat.map((m) => (
-            <p class:list={['bubble', `from-${m.from}`]}>
-              <span class="visually-hidden">{m.from === 'you' ? 'You:' : 'Merlin:'}</span>
-              {m.text}
-            </p>
-          ))
-        }
-      </figure>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="private">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="private" class="heading">Private by design</h2>
-        <p class="lead">
-          Merlin keeps its records at home, on hardware you own. It only goes online to think and to
-          search, and everything it sends goes through one gate on the device, where it’s logged.
-        </p>
-      </div>
-      <div class="flow">
-        <div class="flow-home">
-          <span class="flow-label">Kept in your home</span>
-          <ul class="chips">
-            {stays.map((s) => <li class="chip">{s}</li>)}
-          </ul>
-        </div>
-        <div class="flow-gate" aria-hidden="true">
-          <span class="flow-line"></span>
-        </div>
-        <div class="flow-out">
-          <span class="flow-label">Goes out, only when needed</span>
-          <dl>
-            {
-              leaves.map((l) => (
-                <div class="flow-item">
-                  <dt>{l.title}</dt>
-                  <dd>{l.body}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="home" aria-labelledby="home-title">
-    <div class="wrap">
-      <div class="split home-intro">
-        <div>
-          <span class="eyebrow">Home Assistant native</span>
-          <h2 id="home-title" class="heading">Works with the home you already have</h2>
-        </div>
-        <div>
-          <p class="lead">
-            Merlin is built on Home Assistant, the open-source home platform that supports thousands
-            of devices and services. If you already run it, Merlin works with everything you’ve set up.
-          </p>
-          <p class="lead">
-            Nothing is shared by default. You choose which devices Merlin can see and which it can
-            control, and it can’t reach anything else. Try it:
-          </p>
-        </div>
-      </div>
-      <MerlinDemo client:visible />
-    </div>
-  </section>
-
-  <section class="section" id="how" aria-labelledby="how-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="how-title" class="heading">Plug and play</h2>
-        <p class="lead">As easy to set up as any smart speaker.</p>
-      </div>
-      <ol class="grid steps">
-        {
-          steps.map((s, i) => (
-            <li class="card">
-              <span class="step-num">{i + 1}</span>
-              <h3 class="subheading">{s.title}</h3>
-              <p>{s.body}</p>
+          abilities.map((a) => (
+            <li>
+              <img class="m-mark" src={mark} width="18" height="18" alt="" />
+              <div>
+                <h3>{a.title}</h3>
+                <p>{a.body}</p>
+              </div>
             </li>
           ))
         }
-      </ol>
+      </ul>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="faq">
-    <div class="wrap faq-wrap">
-      <h2 id="faq" class="heading">Questions</h2>
-      <div class="faq">
+  <section class="m-section" aria-labelledby="private">
+    <div class="wrap">
+      <header class="m-head">
+        <span class="eyebrow">Privacy</span>
+        <h2 id="private" class="heading">What it learns is kept on a device you own</h2>
+        <p class="lead">Merlin only reaches out to think and to search, and everything it sends is logged.</p>
+      </header>
+      <div class="m-cols">
+        <div>
+          <h3 class="m-col-title">Kept on your device</h3>
+          <ul class="m-list m-list-tight">
+            {
+              kept.map((k) => (
+                <li>
+                  <img class="m-mark" src={mark} width="18" height="18" alt="" />
+                  <span>{k}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h3 class="m-col-title">Goes out, only when needed</h3>
+          <ul class="m-list m-list-out">
+            {
+              sent.map((s) => (
+                <li>
+                  <svg class="m-out" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M6 12l6-6M7 6h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <div>
+                    <h4>{s.title}</h4>
+                    <p>{s.body}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-section" aria-labelledby="home">
+    <div class="wrap">
+      <header class="m-head">
+        <span class="eyebrow">Home Assistant</span>
+        <h2 id="home" class="heading">Works with the Home&nbsp;Assistant you already have</h2>
+        <p class="lead">
+          Lights, locks, climate, media and sensors, across thousands of integrations. Merlin sees only
+          the entities you expose.
+        </p>
+      </header>
+      <h3 class="m-sub">Talk to it like a person</h3>
+      <p class="m-sub-text">
+        No commands to memorize and no exact entity names. Say what you mean.
+      </p>
+      <ul class="m-phrases" aria-label="Things you can say to Merlin">
+        {phrasings.map((p) => <li>“{p}”</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="m-section" aria-labelledby="open">
+    <div class="wrap">
+      <header class="m-head m-head-only">
+        <span class="eyebrow">Open source</span>
+        <h2 id="open" class="heading">The code opens at beta</h2>
+        <p class="lead">
+          Merlin is in early alpha. Once its direction settles at beta, we’ll open the code so you can read
+          it, run it, and check what it does.
+        </p>
+      </header>
+    </div>
+  </section>
+
+  <section class="m-section" aria-labelledby="faq">
+    <div class="wrap">
+      <header class="m-head">
+        <h2 id="faq" class="heading">Questions</h2>
+      </header>
+      <div class="m-faq">
         {
           faqs.map((f) => (
             <details>
@@ -193,9 +224,9 @@ const faqs = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="join">
+  <section class="m-join-section" aria-labelledby="join">
     <div class="wrap">
-      <div class="panel join">
+      <div class="panel m-join">
         <div>
           <h2 id="join" class="heading">Be first to meet Merlin</h2>
           <p class="lead">We’ll email you when it’s ready, and not before.</p>
@@ -207,201 +238,217 @@ const faqs = [
 </Base>
 
 <style>
-  .abilities {
+  /* ---- hero ---- */
+
+  .m-hero {
+    padding-block: clamp(36px, 6vw, 88px) clamp(48px, 7vw, 96px);
+  }
+
+  .m-hero-grid {
     display: grid;
-    gap: var(--lotru-space-4);
-    margin-top: var(--lotru-space-8);
-    list-style: none;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
   }
 
-  .abilities li {
-    display: flex;
-    gap: var(--lotru-space-3);
-    align-items: baseline;
+  .m-hero-text .display {
+    max-width: 14ch;
   }
 
-  .abilities .dot {
-    transform: translateY(2px);
+  .m-status {
+    margin-top: var(--lotru-space-4);
+    font-size: 0.875rem;
+    color: var(--lotru-text-soft);
   }
 
-  /* ---- example conversation ---- */
-
-  .chat {
-    display: grid;
-    gap: var(--lotru-space-3);
-  }
-
-  .bubble {
-    max-width: 85%;
+  .m-chat {
     margin: 0;
+  }
+
+  .m-chat-card {
+    display: grid;
+    gap: var(--lotru-space-3);
+    padding: clamp(20px, 2.5vw, 28px);
+    border: 1px solid var(--hairline);
+    border-radius: var(--lotru-radius-lg);
+    background: var(--lotru-surface);
+  }
+
+  .m-bubble {
+    max-width: 85%;
     padding: 12px 16px;
     border-radius: 18px;
     line-height: 1.45;
-  }
-
-  .card .bubble {
-    margin-top: 0;
   }
 
   .from-you {
     justify-self: end;
     border-bottom-right-radius: 6px;
     background: color-mix(in srgb, var(--lotru-text) 10%, transparent);
-    color: var(--lotru-text);
   }
 
   .from-merlin {
     justify-self: start;
     border: 1px solid var(--lotru-border);
     border-bottom-left-radius: 6px;
-    color: var(--lotru-text);
   }
 
-  /* ---- what stays, what goes ---- */
-
-  .flow {
-    display: grid;
-    grid-template-columns: 1.3fr auto 1fr;
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .flow-label {
-    display: block;
-    margin-bottom: var(--lotru-space-4);
-    font-size: 0.78rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+  .m-chat figcaption {
+    margin-top: var(--lotru-space-3);
+    font-size: 0.8rem;
     color: var(--lotru-text-soft);
   }
 
-  .flow-home {
-    padding: clamp(24px, 3vw, 36px);
-    border-radius: var(--lotru-radius-lg);
-    background: var(--lotru-surface);
-    border: 1px solid var(--hairline);
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--lotru-space-2);
-    list-style: none;
-  }
-
-  .chip {
-    padding: 8px 16px;
-    border: 1px solid var(--lotru-border);
-    border-radius: var(--lotru-radius-pill);
-    font-weight: 500;
-  }
-
-  .flow-gate {
-    display: grid;
-    place-items: center;
-    width: clamp(40px, 6vw, 88px);
-  }
-
-  .flow-line {
-    width: 100%;
-    height: 1px;
-    background: linear-gradient(90deg, var(--lotru-amber), var(--lotru-rose), var(--lotru-periwinkle));
-  }
-
-  .flow-out {
-    padding: clamp(24px, 3vw, 36px);
-    border: 1px dashed var(--lotru-border);
-    border-radius: var(--lotru-radius-lg);
-  }
-
-  .flow-out dl {
-    display: grid;
-    gap: var(--lotru-space-4);
-  }
-
-  .flow-item dt {
-    font-weight: 600;
-  }
-
-  .flow-item dd {
-    margin-top: 2px;
-    font-size: 0.94rem;
-    color: var(--lotru-text-soft);
-  }
-
-  @media (max-width: 760px) {
-    .flow {
+  @media (max-width: 860px) {
+    .m-hero-grid {
       grid-template-columns: 1fr;
     }
 
-    .flow-gate {
-      width: auto;
-      height: 40px;
-    }
-
-    .flow-line {
-      width: 1px;
-      height: 100%;
-      background: linear-gradient(180deg, var(--lotru-amber), var(--lotru-rose), var(--lotru-periwinkle));
+    .m-chat {
+      max-width: 520px;
     }
   }
 
-  /* ---- Home Assistant ---- */
+  /* ---- the section template ---- */
 
-  .home-intro {
-    align-items: end;
-    margin-bottom: clamp(32px, 5vw, 48px);
+  /* A hairline marks where each section starts. The space between sections is always
+     more than twice the space inside one, so groups read as groups. */
+  .m-section {
+    padding-block: clamp(56px, 7vw, 96px);
+    border-top: 1px solid var(--hairline);
   }
 
-  .home-intro .lead:first-child {
-    margin-top: 0;
+  .m-head {
+    max-width: 44rem;
+    margin-bottom: clamp(32px, 4vw, 48px);
   }
 
-  /* ---- steps ---- */
+  .m-head-only {
+    margin-bottom: 0;
+  }
 
-  .steps {
+  .m-head .heading {
+    max-width: 24ch;
+  }
+
+  .m-head .lead {
+    margin-top: var(--lotru-space-3);
+  }
+
+  /* ---- lists with the ring mark ---- */
+
+  .m-list {
+    display: grid;
+    gap: var(--lotru-space-6);
     list-style: none;
   }
 
-  .step-num {
+  .m-list-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lotru-space-8) clamp(32px, 5vw, 72px);
+  }
+
+  .m-list li {
     display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-bottom: var(--lotru-space-6);
-    border: 1px solid var(--lotru-border);
-    border-radius: 50%;
-    font-size: 0.875rem;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  /* Centred on the first line of the item's title. */
+  .m-mark {
+    margin-top: 3px;
+  }
+
+  .m-list h3,
+  .m-list h4 {
+    font-size: 1.125rem;
     font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+
+  .m-list p {
+    margin-top: 4px;
     color: var(--lotru-text-soft);
+    text-wrap: pretty;
+  }
+
+  .m-list-tight {
+    gap: var(--lotru-space-4);
+  }
+
+  .m-list-tight li {
+    font-size: 1.06rem;
+    font-weight: 500;
+  }
+
+  .m-list-tight .m-mark {
+    margin-top: 4px;
+  }
+
+  .m-out {
+    margin-top: 3px;
+    color: var(--lotru-text-soft);
+  }
+
+  /* ---- privacy: two columns, each titled ---- */
+
+  .m-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lotru-space-8) clamp(32px, 5vw, 72px);
+  }
+
+  /* Same style as "Talk to it like a person": one sub-heading style on the page, and
+     never the eyebrow style, which only starts a section. */
+  .m-col-title {
+    margin-bottom: var(--lotru-space-4);
+  }
+
+
+  /* ---- Home Assistant: talk to it like a person ---- */
+
+  .m-sub,
+  .m-col-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .m-sub-text {
+    max-width: 40rem;
+    margin-top: var(--lotru-space-2);
+    color: var(--lotru-text-soft);
+  }
+
+  .m-phrases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lotru-space-3);
+    margin-top: var(--lotru-space-6);
+    list-style: none;
+  }
+
+  .m-phrases li {
+    padding: 10px 16px;
+    border-radius: 18px;
+    border-bottom-right-radius: 6px;
+    background: color-mix(in srgb, var(--lotru-text) 10%, transparent);
   }
 
   /* ---- questions ---- */
 
-  .faq-wrap {
-    display: grid;
-    gap: var(--lotru-space-8);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    align-items: start;
-  }
-
-  .faq {
-    grid-column: span 2;
+  .m-faq {
+    max-width: 760px;
     border-top: 1px solid var(--hairline);
   }
 
-  @media (max-width: 700px) {
-    .faq {
-      grid-column: auto;
-    }
-  }
-
-  .faq details {
+  .m-faq details {
     border-bottom: 1px solid var(--hairline);
   }
 
-  .faq summary {
+  .m-faq summary {
     display: flex;
     justify-content: space-between;
     gap: 16px;
@@ -412,11 +459,11 @@ const faqs = [
     cursor: pointer;
   }
 
-  .faq summary::-webkit-details-marker {
+  .m-faq summary::-webkit-details-marker {
     display: none;
   }
 
-  .faq summary::after {
+  .m-faq summary::after {
     content: '+';
     flex: none;
     color: var(--lotru-text-soft);
@@ -424,22 +471,48 @@ const faqs = [
     transition: transform var(--lotru-duration-fast) var(--lotru-ease);
   }
 
-  .faq details[open] summary::after {
+  .m-faq details[open] summary::after {
     transform: rotate(45deg);
   }
 
-  .faq details p {
-    max-width: 60ch;
+  .m-faq details p {
+    max-width: 62ch;
     padding-bottom: 20px;
     color: var(--lotru-text-soft);
   }
 
-  /* ---- join ---- */
+  /* ---- waitlist: the only panel ---- */
 
-  .join {
+  .m-join-section {
+    padding-block: clamp(32px, 5vw, 64px) clamp(48px, 7vw, 96px);
+  }
+
+  .m-join {
     display: grid;
     gap: var(--lotru-space-8);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     align-items: center;
+  }
+
+  .m-join .lead {
+    margin-top: var(--lotru-space-3);
+  }
+
+  /* ---- phones ---- */
+
+  @media (max-width: 720px) {
+    .m-list-2,
+    .m-cols {
+      grid-template-columns: 1fr;
+    }
+
+    .m-phrases {
+      gap: 8px;
+    }
+
+    .m-phrases li {
+      padding: 8px 12px;
+      font-size: 0.94rem;
+    }
   }
 </style>
