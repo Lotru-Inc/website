@@ -1,0 +1,47 @@
+/* Scrollbars, styled the same in every browser that allows it: a thin pill in the text
+   color at low opacity, floating on a transparent track. Built from --lotru-text, so it
+   follows the light and dark themes. Only the look changes; scrolling stays native.
+   Shared by the site (global.css) and the brand page. */
+
+:root {
+  --scrollbar-thumb: color-mix(in srgb, var(--lotru-text) 22%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--lotru-text) 40%, transparent);
+  /* Reserve the scrollbar's space even on pages that don't scroll, so moving between
+     pages never shifts the layout sideways. */
+  scrollbar-gutter: stable;
+}
+
+/* Chrome, Edge and Safari */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  /* The transparent border insets the pill from the window edge. */
+  border: 3.5px solid transparent;
+  border-radius: var(--lotru-radius-pill);
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Firefox has no ::-webkit-scrollbar; this is the closest it allows. Chrome also reads
+   these properties, and would then ignore the rules above, so they're kept to Firefox. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}

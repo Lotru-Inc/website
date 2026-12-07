@@ -14,6 +14,8 @@ const lanHosts = ['paloaltolin.home.alextac.com']
 export default defineConfig({
   site: SITE,
   trailingSlash: 'never',
+  // Fetch a page when its link is hovered or focused, so navigation feels instant.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   adapter: vercel(),
   env: {
     schema: {
@@ -28,9 +30,8 @@ export default defineConfig({
     mdx(),
     react(),
     sitemap({
-      // Not for search engines: the brand kit is noindex, and /hello is the home page
-      // with the contact card open.
-      filter: (page) => !/\/(brand|hello|waitlist\/joined)(\/|$)/.test(new URL(page).pathname),
+      // Not for search engines: the brand kit is noindex, and the waitlist confirmation.
+      filter: (page) => !/\/(brand|waitlist\/joined)(\/|$)/.test(new URL(page).pathname),
     }),
   ],
   server: { port: 3000, allowedHosts: lanHosts },

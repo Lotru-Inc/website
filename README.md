@@ -10,7 +10,7 @@ PNG, JPG, and JPEG images are stored with Git LFS. Install Git LFS and run `git 
 
 | Path | Source |
 |---|---|
-| `/`, `/hello` | `src/components/HomePage.astro`. The ring (`Ring.jsx`, in the `Hero.jsx` React island) opens into a contact card at `/hello`. |
+| `/` | `src/components/HomePage.astro`. The ring (`Ring.jsx`, in the `Hero.jsx` React island) links to `/merlin`. |
 | `/merlin`, `/about`, `/careers`, `/waitlist` | `src/pages/` |
 | `/blog`, `/blog/<slug>`, `/blog/rss.xml` | Posts in `src/content/blog/`. None of these pages, or the Blog links, exist until there's a published post. |
 | `/careers/<slug>` | Roles in `src/content/jobs/`. With none open, `/careers` asks people to introduce themselves. |
@@ -18,7 +18,7 @@ PNG, JPG, and JPEG images are stored with Git LFS. Install Git LFS and run `git 
 
 The content folders each have a `_README.md` with the frontmatter to use.
 
-Styles use the `--lotru-*` tokens generated from `src/brand/brand.data.js`, so the site and the brand kit can't drift apart. The site is dark only.
+Styles use the `--lotru-*` tokens generated from `src/brand/brand.data.js`, so the site and the brand kit can't drift apart. The site is dark only; the light tokens are for the brand kit.
 
 ## Waitlist
 

@@ -53,7 +53,9 @@ FONT = args.font
 
 # Ring palette walked clockwise from the top (matches the site's hero ring).
 DARK_STOPS = ["#ffb25c", "#ff7a59", "#f2618f", "#b77cf0", "#7d93ff", "#ffc77a", "#ffb25c"]
-# Deeper variant so the pale end doesn't wash out on light backgrounds.
+# Deeper variant so the pale end doesn't wash out on light backgrounds. The site's ring
+# (client/src/brand/brand.data.js ringStops.light) adds an orchid #c77ad6 before the
+# closing amber; add it here too the next time the logo files are regenerated.
 LIGHT_STOPS = ["#f39a3e", "#f0663b", "#db4585", "#9466ee", "#5f78f0", "#f0a040", "#f39a3e"]
 ROTATE = -0.35  # radians; where the palette starts around the ring
 OVERSHOOT = 1.04

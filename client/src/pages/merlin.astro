@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import WaitlistForm from '../components/WaitlistForm.astro'
-import DeviceAccess from '../components/DeviceAccess.astro'
+import MerlinDemo from '../components/MerlinDemo.jsx'
 
 const abilities = [
   { title: 'Runs your home', body: 'Lights, locks, climate, speakers and more, in plain words.' },
@@ -136,20 +136,24 @@ const faqs = [
   </section>
 
   <section class="section" id="home" aria-labelledby="home-title">
-    <div class="wrap split">
-      <DeviceAccess />
-      <div>
-        <span class="eyebrow">Home Assistant native</span>
-        <h2 id="home-title" class="heading">Works with the home you already have</h2>
-        <p class="lead">
-          Merlin is built on Home Assistant, the open-source home platform that supports thousands of
-          devices and services. If you already run it, Merlin works with everything you’ve set up.
-        </p>
-        <p class="lead">
-          Nothing is shared by default. You choose which devices Merlin can see and which it can
-          control, and it can’t reach anything else.
-        </p>
+    <div class="wrap">
+      <div class="split home-intro">
+        <div>
+          <span class="eyebrow">Home Assistant native</span>
+          <h2 id="home-title" class="heading">Works with the home you already have</h2>
+        </div>
+        <div>
+          <p class="lead">
+            Merlin is built on Home Assistant, the open-source home platform that supports thousands
+            of devices and services. If you already run it, Merlin works with everything you’ve set up.
+          </p>
+          <p class="lead">
+            Nothing is shared by default. You choose which devices Merlin can see and which it can
+            control, and it can’t reach anything else. Try it:
+          </p>
+        </div>
       </div>
+      <MerlinDemo client:visible />
     </div>
   </section>
 
@@ -242,7 +246,7 @@ const faqs = [
   .from-you {
     justify-self: end;
     border-bottom-right-radius: 6px;
-    background: rgba(251, 248, 244, 0.1);
+    background: color-mix(in srgb, var(--lotru-text) 10%, transparent);
     color: var(--lotru-text);
   }
 
@@ -276,7 +280,7 @@ const faqs = [
     padding: clamp(24px, 3vw, 36px);
     border-radius: var(--lotru-radius-lg);
     background: var(--lotru-surface);
-    border: 1px solid rgba(251, 248, 244, 0.08);
+    border: 1px solid var(--hairline);
   }
 
   .chips {
@@ -343,6 +347,17 @@ const faqs = [
     }
   }
 
+  /* ---- Home Assistant ---- */
+
+  .home-intro {
+    align-items: end;
+    margin-bottom: clamp(32px, 5vw, 48px);
+  }
+
+  .home-intro .lead:first-child {
+    margin-top: 0;
+  }
+
   /* ---- steps ---- */
 
   .steps {
@@ -373,7 +388,7 @@ const faqs = [
 
   .faq {
     grid-column: span 2;
-    border-top: 1px solid rgba(251, 248, 244, 0.08);
+    border-top: 1px solid var(--hairline);
   }
 
   @media (max-width: 700px) {
@@ -383,7 +398,7 @@ const faqs = [
   }
 
   .faq details {
-    border-bottom: 1px solid rgba(251, 248, 244, 0.08);
+    border-bottom: 1px solid var(--hairline);
   }
 
   .faq summary {

@@ -1,11 +1,13 @@
-/* The home page hero: the ring of light, the tagline and the hidden contact card. */
+/* The home page hero: the ring of light and the tagline, centred together. */
 
 .hero {
   position: relative;
   display: grid;
+  /* Ring and text stay together as one group, centred in a hero that fills the screen
+     (so the footer is always a scroll away). */
   justify-items: center;
   align-content: center;
-  gap: clamp(20px, 4vh, 40px);
+  gap: clamp(24px, 6vh, 64px);
   min-height: calc(100svh - var(--header-h));
   padding: clamp(8px, 3vh, 32px) var(--gutter) clamp(48px, 9vh, 96px);
   text-align: center;
@@ -16,16 +18,14 @@
 
 /* ---------- ring ---------- */
 
-/* One opaque canvas on black, sized to the ring and its glow and moved over the slot
-   from JS, relative to .hero. Screening it onto the page drops the black, so the real
-   page background shows around the glow (canvas pixels and CSS colours aren't colour-
-   managed alike). It may hang past the viewport's sides; .hero clips that. See Ring.jsx. */
+/* One transparent canvas, sized to the ring and its glow and moved over the slot from
+   JS, relative to .hero. It may hang past the viewport's sides; .hero clips that.
+   See Ring.jsx. */
 .ring {
   position: absolute;
   top: 0;
   left: 0;
   pointer-events: none;
-  mix-blend-mode: screen;
 }
 
 .ring-slot {
@@ -39,134 +39,128 @@
   position: relative;
   display: grid;
   justify-items: center;
-  transition:
-    opacity 0.7s var(--lotru-ease),
-    filter 0.7s var(--lotru-ease),
-    transform 0.7s var(--lotru-ease);
 }
 
-.is-open .message {
-  opacity: 0;
-  filter: blur(10px);
-  transform: translateY(12px);
-  pointer-events: none;
+/* Tall desktop screens (a vertical monitor): let the ring rise and the text settle by
+   growing the gap with how much taller than wide the screen is. Landscape screens are
+   unaffected, and phones keep their own spacing (below). */
+@media (min-width: 901px) {
+  .hero {
+    gap: max(clamp(24px, 6vh, 64px), (100svh - 100vw) * 0.35);
+  }
 }
 
-/* ---------- the hidden door ---------- */
+/* ---------- the ring as a link ---------- */
 
-/* Invisible hit area over the ring. The only hint is the cursor and the ring brightening. */
+/* The ring is a link to /merlin. On hover or focus it says so. */
 .knock {
   position: absolute;
   inset: 11%;
+  display: grid;
+  place-items: center;
   border: 0;
   border-radius: 50%;
   background: transparent;
+  color: var(--lotru-text);
+  text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* "Meet Merlin", shown inside the ring on hover or focus: the same .pill as the button
+   below the tagline. It's a span inside the ring's link, so the whole ring is the
+   target and the pill takes the link's hover state. */
+.knock-cta {
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition:
+    opacity var(--lotru-duration-base) var(--lotru-ease),
+    transform var(--lotru-duration-base) var(--lotru-ease),
+    background var(--lotru-duration-fast) var(--lotru-ease),
+    border-color var(--lotru-duration-fast) var(--lotru-ease);
+}
+
+.knock:hover .knock-cta,
+.knock:focus-visible .knock-cta {
+  opacity: 1;
+  transform: none;
+  background: var(--fill-hover);
+  border-color: var(--border-strong);
+}
+
+/* ---------- what the ring hears ---------- */
+
+/* Requests to Merlin as speech bubbles around the ring, one at a time (RingVoice.jsx).
+   Each is anchored just outside the ring at its angle (--cos, --sin) and grows outward,
+   with its tail corner toward the ring. --nudge keeps it on screen. */
+.bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity var(--lotru-duration-base) var(--lotru-ease);
+}
+
+
+.bubble {
+  /* --reach (set from RingVoice.jsx): anchor distance from the centre, as a fraction
+     of the slot. */
+  position: absolute;
+  left: calc(50% + var(--cos) * var(--reach) * 100%);
+  top: calc(50% + var(--sin) * var(--reach) * 100%);
+  width: max-content;
+  max-width: min(230px, 46vw);
+  padding: 10px 15px;
+  border: 1px solid var(--lotru-border);
+  border-radius: 18px;
+  background: var(--lotru-surface);
+  color: var(--lotru-text);
+  font-size: clamp(0.84rem, 1.1vw, 0.95rem);
+  line-height: 1.4;
+  text-align: left;
+  text-wrap: balance;
+  translate: calc(-50% + var(--cos) * 50% + var(--nudge, 0px)) calc(-50% + var(--sin) * 50%);
+  opacity: 0;
+  animation: bubble 4.2s var(--lotru-ease) forwards;
+}
+
+.bubble.tail-top-left { border-top-left-radius: 5px; transform-origin: top left; }
+.bubble.tail-top-right { border-top-right-radius: 5px; transform-origin: top right; }
+.bubble.tail-bottom-left { border-bottom-left-radius: 5px; transform-origin: bottom left; }
+.bubble.tail-bottom-right { border-bottom-right-radius: 5px; transform-origin: bottom right; }
+
+/* One bubble's whole life: pop in from its tail, hold, fade. Matches HOLD in RingVoice.jsx. */
+@keyframes bubble {
+  0% { opacity: 0; transform: scale(0.86); filter: blur(4px); }
+  12% { opacity: 1; transform: none; filter: none; }
+  82% { opacity: 1; transform: none; filter: none; }
+  100% { opacity: 0; transform: scale(0.97); filter: blur(3px); }
+}
+
+/* Narrow screens: no room beside the ring, so bubbles appear in bands above and below
+   it. Make those bands, and let a bubble use the screen's width so it stays on one line.
+   Keep the breakpoint in step with NARROW_QUERY in RingVoice.jsx. */
+@media (max-width: 900px) {
+  .ring-slot {
+    margin-block: 52px;
+  }
+
+  .bubble {
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 .knock:focus-visible {
-  outline: 1px solid rgba(251, 248, 244, 0.3);
+  outline: 1px solid color-mix(in srgb, var(--lotru-text) 30%, transparent);
   outline-offset: 10px;
 }
 
-.is-open .knock {
-  visibility: hidden;
-}
-
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-}
-
-.hello {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 5cqw;
-  text-align: center;
-  visibility: hidden;
-  opacity: 0;
-  transform: scale(0.94);
-  filter: blur(8px);
-  transition:
-    opacity 0.4s var(--lotru-ease),
-    transform 0.4s var(--lotru-ease),
-    filter 0.4s var(--lotru-ease),
-    visibility 0s linear 0.4s;
-}
-
-.is-open .hello {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-  filter: none;
-  transition:
-    opacity 0.9s var(--lotru-ease) 0.25s,
-    transform 0.9s var(--lotru-ease) 0.25s,
-    filter 0.9s var(--lotru-ease) 0.25s,
-    visibility 0s;
-}
-
-.hello-title {
-  display: grid;
-  font-size: 8.6cqw;
-  font-weight: 620;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-}
-
-.hello-glow {
-  padding-bottom: 0.08em;
-  background: var(--lotru-gradient-glow);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hello-email {
-  min-width: 12em;
-  padding: 0.75em 1.35em;
-  border: 1px solid var(--lotru-border);
-  border-radius: var(--lotru-radius-pill);
-  background: var(--fill);
-  color: var(--lotru-text);
-  font-size: clamp(0.85rem, 3.4cqw, 1rem);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  transition: background 0.3s, border-color 0.3s;
-}
-
-.hello-email:hover,
-.hello-email:focus-visible {
-  background: var(--fill-hover);
-  border-color: var(--border-strong);
-  outline: none;
-}
-
-.hello-close {
-  border: 0;
-  background: none;
-  color: var(--lotru-text-soft);
-  font: inherit;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 0.3s;
-}
-
-.hello-close:hover,
-.hello-close:focus-visible {
-  color: var(--lotru-text);
-  outline: none;
-}
 
 /* ---------- tagline ---------- */
 
@@ -230,11 +224,58 @@
 }
 
 @media (max-width: 600px) {
+  .hero {
+    gap: 18px;
+  }
+
   .ring-slot {
-    width: min(80vw, 42svh);
+    width: min(80vw, 40svh);
+    margin-block: 44px; /* the bubble bands; see the narrow block above */
   }
 
   .tagline {
     font-size: clamp(2.4rem, 11.5vw, 3.4rem);
   }
+}
+
+/* Short phones (and iOS Safari with its bars showing): keep the buttons on the first
+   screen with a smaller ring and headline and a shorter header. */
+@media (max-width: 600px) and (max-height: 760px) {
+  :root {
+    --header-h: 64px;
+  }
+
+  .hero {
+    gap: 12px;
+    padding-top: 4px;
+    padding-bottom: 32px;
+  }
+
+  .ring-slot {
+    width: min(72vw, 31svh);
+  }
+
+  .tagline {
+    font-size: clamp(2.1rem, 10vw, 3rem);
+  }
+
+  .hero-lead {
+    margin-top: 12px;
+    font-size: 0.98rem;
+  }
+
+  .hero-actions {
+    margin-top: 18px;
+  }
+}
+
+/* ---------- the halo ---------- */
+
+/* Sunflower dots around the ring (HaloDots.jsx), behind the ring's canvas. */
+.halo {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  animation: fade 3.2s var(--lotru-ease) 0.4s forwards;
 }

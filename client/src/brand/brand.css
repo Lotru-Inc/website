@@ -1120,6 +1120,10 @@ tbody tr:last-child td {
     scrollbar-width: none;
   }
 
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
   .rail ol {
     display: flex;
     gap: 18px;
