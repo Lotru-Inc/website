@@ -267,7 +267,7 @@ export const voice = {
   name: [
     'In text, write Lotru with a capital L.',
     'Lowercase "lotru" exists only as the logo artwork.',
-    'Never write LOTRU, LoTru or Lotru Inc. in copy.',
+    'Never write LOTRU or LoTru. Use the legal name, Lotru Inc., only in legal lines such as the copyright notice.',
   ],
   titles: [
     'Keep titles short and concrete. Say what the thing is.',

@@ -577,6 +577,10 @@ a {
 
 /* ---------- footer ---------- */
 
+/* One footer (components/Footer.astro), two arrangements. Desktop: the brand block
+   (logo, tagline, copyright) on the left, link columns on the right. Phones: the link
+   columns, then the logo, all centred. */
+
 .site-footer {
   position: relative;
   margin-top: clamp(48px, 8vw, 96px);
@@ -586,9 +590,13 @@ a {
 }
 
 .footer-grid {
-  display: grid;
-  gap: 32px;
-  grid-template-columns: 1.4fr repeat(3, 1fr);
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.footer-brand {
+  order: -1; /* left on desktop, though it comes after the links in the page */
 }
 
 .footer-brand svg {
@@ -596,54 +604,87 @@ a {
   width: auto;
 }
 
-.footer-brand p {
+.footer-tagline {
   max-width: 26ch;
   margin-top: 14px;
   color: var(--lotru-text-soft);
 }
 
+.footer-legal {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  color: var(--lotru-text-soft);
+}
+
+.footer-cols {
+  display: flex;
+  gap: clamp(48px, 8vw, 112px);
+}
+
 .footer-col h2 {
   margin-bottom: 12px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--lotru-text-soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--lotru-text);
 }
 
 .footer-col ul {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   list-style: none;
 }
 
 .footer-col a {
-  color: var(--lotru-text);
+  color: var(--lotru-text-soft);
   text-decoration: none;
-  opacity: 0.86;
-  transition: opacity var(--lotru-duration-fast);
+  transition: color var(--lotru-duration-fast);
 }
 
 .footer-col a:hover {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.footer-legal {
-  margin-top: 40px;
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--lotru-text-soft);
+  color: var(--lotru-text);
 }
 
 @media (max-width: 720px) {
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
+  .site-footer {
+    margin-top: 32px;
+    padding-block: 32px 28px;
   }
 
+  .footer-grid {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .footer-col h2 {
+    margin-bottom: 10px;
+  }
+
+  .footer-col a {
+    font-size: 0.95rem;
+  }
+
+  /* The logo, centred under the links. */
   .footer-brand {
-    grid-column: 1 / -1;
+    order: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .footer-brand svg {
+    height: 18px;
+  }
+
+  .footer-tagline,
+  .footer-legal {
+    display: none;
   }
 }
 
@@ -741,6 +782,45 @@ a {
   border: 0;
   background: var(--hairline);
 }
+
+/* ---------- phones: tighter spacing ---------- */
+
+/* Desktop spacing scaled down reads as too airy on a phone. Closer to what most sites
+   use there: ~48px between sections, ~24px between groups, 8px between links. */
+@media (max-width: 600px) {
+  .section {
+    padding-block: 48px;
+  }
+
+  .page-head {
+    padding-block: 40px 28px;
+  }
+
+  .section-head {
+    margin-bottom: 24px;
+  }
+
+  .lead {
+    margin-top: 16px;
+  }
+
+  .actions {
+    margin-top: 24px;
+  }
+
+  .grid {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .panel {
+    padding: 24px;
+  }
+}
+
 
 /* ---------- motion ---------- */
 

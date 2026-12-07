@@ -8,8 +8,13 @@
   justify-items: center;
   align-content: center;
   gap: clamp(24px, 6vh, 64px);
-  min-height: calc(100svh - var(--header-h));
-  padding: clamp(8px, 3vh, 32px) var(--gutter) clamp(48px, 9vh, 96px);
+  /* Fill the large viewport (the whole screen), not the small one: on iOS Safari the
+     bottom toolbar floats over the page, and anything under it shows through. The extra
+     bottom padding (the toolbar's height) keeps the content centred in the part of the
+     screen the toolbar doesn't cover. */
+  --toolbar-room: calc(100lvh - 100svh);
+  min-height: calc(100lvh - var(--header-h));
+  padding: clamp(8px, 3vh, 32px) var(--gutter) calc(clamp(48px, 9vh, 96px) + var(--toolbar-room));
   text-align: center;
   /* The ring's glow canvas is wider than a phone screen. Clip it sideways only, so the
      glow can still fall softly below the hero. */
@@ -248,7 +253,7 @@
   .hero {
     gap: 12px;
     padding-top: 4px;
-    padding-bottom: 32px;
+    padding-bottom: calc(32px + var(--toolbar-room));
   }
 
   .ring-slot {
