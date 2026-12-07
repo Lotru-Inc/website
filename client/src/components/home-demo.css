@@ -1,0 +1,490 @@
+/* The Merlin page demo (HomeDemo.jsx): a cutaway house beside a chat styled like the
+   Merlin app, on one stage. */
+
+.hd {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(20px, 3vw, 40px);
+  padding: clamp(16px, 2.5vw, 32px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--lotru-radius-lg);
+  background: color-mix(in srgb, var(--lotru-text) 2%, transparent);
+}
+
+@media (max-width: 900px) {
+  .hd {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- the house ---------- */
+
+.hd-house {
+  display: grid;
+  align-items: center;
+  margin: 0;
+}
+
+.hd-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hd-line,
+.hd-roof,
+.hd-wave,
+.hd-shackle,
+.hd-tape {
+  fill: none;
+  stroke: color-mix(in srgb, var(--lotru-text) 38%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.hd-soft {
+  stroke: color-mix(in srgb, var(--lotru-text) 24%, transparent);
+}
+
+.hd-wall {
+  stroke: color-mix(in srgb, var(--lotru-text) 46%, transparent);
+}
+
+.hd-roof {
+  fill: color-mix(in srgb, var(--lotru-text) 3%, transparent);
+  stroke: color-mix(in srgb, var(--lotru-text) 46%, transparent);
+}
+
+.hd-room {
+  fill: color-mix(in srgb, var(--lotru-text) 3%, transparent);
+}
+
+/* Living room light: a warm wash that fades in and out. */
+.hd-glow {
+  opacity: 0;
+  transition: opacity 0.9s var(--lotru-ease);
+}
+
+.hd-glow.is-on {
+  opacity: 1;
+}
+
+.hd-lamp {
+  fill: color-mix(in srgb, var(--lotru-text) 8%, transparent);
+  stroke: color-mix(in srgb, var(--lotru-text) 38%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.6s var(--lotru-ease), stroke 0.6s var(--lotru-ease);
+}
+
+.hd-lamp.is-on {
+  fill: #ffc77a;
+  stroke: #ffc77a;
+}
+
+.hd-device {
+  fill: var(--lotru-bg);
+  stroke: color-mix(in srgb, var(--lotru-text) 50%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.4s var(--lotru-ease);
+}
+
+.hd-thermo {
+  stroke: var(--lotru-amber);
+}
+
+.hd-temp {
+  fill: var(--lotru-text);
+  font-family: var(--lotru-font-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Speaker: sound waves ripple out while it plays. */
+.hd-wave {
+  stroke: var(--lotru-amber);
+  opacity: 0;
+}
+
+.hd-speaker.is-on .hd-device {
+  stroke: var(--lotru-amber);
+}
+
+.hd-speaker.is-on .hd-wave {
+  animation: hd-wave 1.6s var(--lotru-ease) infinite;
+}
+
+.hd-speaker.is-on .w2 {
+  animation-delay: 0.25s;
+}
+
+.hd-speaker.is-on .w3 {
+  animation-delay: 0.5s;
+}
+
+@keyframes hd-wave {
+  0% { opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Front door: closed and locked, or ajar and unlocked. */
+.hd-gap {
+  fill: #2a2420;
+}
+
+.hd-door {
+  fill: #2e2924;
+  stroke: color-mix(in srgb, var(--lotru-text) 46%, transparent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.hd-doorway.is-open .hd-gap {
+  fill: color-mix(in srgb, var(--lotru-amber) 28%, #1a1613);
+}
+
+.hd-frame {
+  fill: none;
+  stroke: color-mix(in srgb, var(--lotru-text) 46%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The padlock: solid and closed when locked, an empty outline with the shackle swung
+   open when not. */
+.hd-shackle {
+  stroke: var(--lotru-amber);
+  stroke-width: 2;
+}
+
+.hd-lock-body {
+  fill: var(--lotru-amber);
+  stroke: var(--lotru-amber);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.3s var(--lotru-ease);
+}
+
+.hd-lock.is-open .hd-shackle {
+  stroke: color-mix(in srgb, var(--lotru-text) 60%, transparent);
+}
+
+.hd-lock.is-open .hd-lock-body {
+  fill: var(--lotru-bg);
+  stroke: color-mix(in srgb, var(--lotru-text) 60%, transparent);
+}
+
+/* Porch */
+.hd-box {
+  fill: #2a221a;
+  stroke: #c08a52;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.hd-tape {
+  stroke: #c08a52;
+}
+
+/* Camera: its view brightens while Merlin checks it. */
+.hd-fov {
+  fill: var(--lotru-periwinkle);
+  opacity: 0.06;
+  transition: opacity 0.5s var(--lotru-ease);
+}
+
+.hd-cam.is-watching .hd-fov {
+  opacity: 0.22;
+}
+
+.hd-rec {
+  fill: #ff5a5a;
+}
+
+/* A ping on whatever Merlin just touched. */
+.hd-ping {
+  fill: none;
+  stroke: var(--lotru-amber);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hd-ping 1.2s var(--lotru-ease) forwards;
+}
+
+@keyframes hd-ping {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+
+/* ---------- the chat, styled like the Merlin app ---------- */
+
+.hd-app {
+  /* The app's own dark palette. */
+  --app-surface: #24221f;
+  --app-bubble: #302d28;
+  --app-muted: #a59f94;
+  --app-border: #3b3832;
+  --app-accent: #b0a4ee;
+  display: flex;
+  flex-direction: column;
+  min-height: 380px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: #171614;
+  overflow: hidden;
+}
+
+.hd-transcript {
+  flex: 1;
+  min-height: 0;
+  max-height: 420px;
+  padding: 14px 18px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hd-welcome {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 160px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--app-muted);
+}
+
+.hd-user {
+  display: flex;
+  justify-content: flex-end;
+  margin: 10px 0;
+}
+
+.hd-bubble {
+  max-width: 85%;
+  padding: 0.5rem 0.875rem;
+  border-radius: 16px;
+  background: var(--app-bubble);
+  overflow-wrap: anywhere;
+}
+
+.hd-assistant {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 16px;
+  line-height: 1.5;
+}
+
+.hd-activity {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 12px 0;
+  font-size: 0.875rem;
+  color: var(--app-muted);
+}
+
+.hd-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-accent);
+  animation: hd-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes hd-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Inline cards */
+.hd-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+  animation: hd-card-in 0.5s var(--lotru-ease);
+}
+
+@keyframes hd-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.hd-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--app-bubble);
+  color: var(--app-muted);
+}
+
+.hd-card.is-on .hd-card-icon {
+  background: color-mix(in srgb, var(--lotru-amber) 18%, transparent);
+  color: var(--lotru-amber);
+}
+
+.hd-card-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hd-card-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.hd-card-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.hd-card-place {
+  font-size: 0.78rem;
+  color: var(--app-muted);
+}
+
+.hd-card-state {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+
+.hd-card.is-on .hd-card-state {
+  color: var(--lotru-text);
+}
+
+.hd-switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--app-border);
+}
+
+.hd-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lotru-text);
+  transition: translate 0.3s var(--lotru-ease);
+}
+
+.hd-card.is-on .hd-switch {
+  background: var(--lotru-amber);
+}
+
+.hd-card.is-on .hd-switch::after {
+  translate: 14px 0;
+  background: #171614;
+}
+
+.hd-cam-card {
+  max-width: 340px;
+  margin: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+  overflow: hidden;
+  animation: hd-card-in 0.5s var(--lotru-ease);
+}
+
+.hd-cam-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hd-cam-card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  color: var(--app-muted);
+}
+
+.hd-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5a5a;
+}
+
+/* Suggestions: the only way to talk to the demo. */
+.hd-asks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--app-border);
+}
+
+.hd-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--lotru-radius-pill);
+  background: transparent;
+  color: var(--lotru-text);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background var(--lotru-duration-fast) var(--lotru-ease),
+    border-color var(--lotru-duration-fast) var(--lotru-ease);
+}
+
+.hd-chip:hover:not(:disabled) {
+  background: var(--app-bubble);
+}
+
+.hd-chip:disabled {
+  cursor: progress;
+  opacity: 0.5;
+}
+
+@media (max-width: 900px) {
+  .hd-app {
+    min-height: 0;
+  }
+
+  .hd-transcript {
+    height: 240px;
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd-speaker.is-on .hd-wave {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .hd-ping {
+    display: none;
+  }
+}

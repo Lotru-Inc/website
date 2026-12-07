@@ -1,78 +1,111 @@
 ---
 import Base from '../layouts/Base.astro'
 import WaitlistForm from '../components/WaitlistForm.astro'
-import MerlinDemo from '../components/MerlinDemo.jsx'
+import HomeDemo from '../components/HomeDemo.jsx'
+
+const tags = ['Home Assistant native', 'Private by design', 'Open source soon']
 
 const abilities = [
-  { title: 'Runs your home', body: 'Lights, locks, climate, speakers and more, in plain words.' },
-  { title: 'Remembers what matters', body: 'Preferences, people, routines and plans, so you don’t repeat yourself.' },
-  { title: 'Knows what’s current', body: 'Searches the web when the answer may have changed, and says where it looked.' },
-  { title: 'Gets to the point', body: 'Warm and direct, like a capable friend. Short answers unless you want more.' },
+  {
+    title: 'Knows your day',
+    body: 'Connect your email and calendar, and it can tell you who RSVP’d, when your first meeting is, or what that delivery email said.',
+  },
+  {
+    title: 'Speaks up first',
+    body: 'A garage left open, a flight that moved, a bill that’s due. Merlin notices and tells you, before you think to ask.',
+  },
+  { title: 'Remembers what matters', body: 'Preferences, people and routines, so you never repeat yourself.' },
+  { title: 'Knows what’s current', body: 'Searches the web when the answer may have changed.' },
 ]
 
+// Merlin speaks first: the proactive nudge is the point of the example.
 const chat = [
-  { from: 'you', text: 'Turn off the kitchen lights. And my sister Ana is vegetarian, keep that in mind for Saturday.' },
-  { from: 'merlin', text: 'Kitchen lights are off. Noted on Ana, I’ll keep it in mind for Saturday.' },
-  { from: 'you', text: 'Is the front door locked?' },
-  { from: 'merlin', text: 'Yes, it’s locked.' },
+  { from: 'merlin', text: 'Heads up: the garage has been open for 20 minutes. Want me to close it?' },
+  { from: 'you', text: 'Please. Did Bryan ever RSVP for Saturday?' },
+  { from: 'merlin', text: 'Garage is closed. Bryan said yes this morning, so that’s eight. Ana’s vegetarian, so I’ll keep that in mind for the menu.' },
+]
+
+// Things you'd say to a person, not a command parser.
+const phrasings = [
+  'Make it cozy in here.',
+  'I’m heading to bed.',
+  'Is everyone home?',
+  'Why is it so warm upstairs?',
+  'Remind me to water the plants when I get home.',
+  'What did I miss today?',
 ]
 
 const stays = ['Conversations', 'Memories', 'Device access', 'Accounts and keys']
 const leaves = [
-  { title: 'Thinking', body: 'The request Merlin is working on goes to the AI model that reasons about it.' },
-  { title: 'Web searches', body: 'When an answer depends on something current.' },
+  {
+    title: 'Thinking',
+    body: 'Requests go to the AI model you choose. Use a local model and they don’t leave at all.',
+  },
+  { title: 'Web searches', body: 'Only when an answer depends on something current.' },
 ]
 
-const steps = [
-  { title: 'Plug it in', body: 'Merlin runs on a small Lotru device that sits quietly at home.' },
-  { title: 'Bring your devices', body: 'It finds what you already have through Home Assistant, and you choose what it can use.' },
-  { title: 'Start asking', body: 'Tell it what you need. It learns how your home works as you go.' },
-]
-
+// Targeted at the person we're building for first: an AI-forward Home Assistant user
+// who cares about privacy.
 const faqs = [
   {
-    q: 'When can I get Merlin?',
-    a: 'Merlin is in development. Join the waitlist and we’ll email you when it’s ready.',
+    q: 'How is Merlin different from Home Assistant’s Assist?',
+    a: 'Assist is great at commands. Merlin is a full assistant: it remembers, connects to your email and calendar, searches the web, and speaks up on its own. It works alongside your Home Assistant setup, using the entities you choose to expose.',
   },
   {
-    q: 'Where is my data kept?',
-    a: 'On the Lotru device in your home: your conversations, what Merlin remembers, which devices it can reach, and the keys to your accounts. It isn’t stored on our servers.',
+    q: 'Which AI model does it use?',
+    a: 'Your choice. Merlin comes ready to go with a model set up for it. Or bring your own API key, including a local model through any OpenAI-compatible API, such as Ollama.',
   },
   {
-    q: 'Does Merlin need the internet?',
-    a: 'Yes, to think and to search. Merlin uses a cloud AI model for reasoning, so the request it’s working on goes to that model. Everything Merlin keeps stays at home.',
+    q: 'What stays on my device, and what leaves?',
+    a: 'Your conversations, Merlin’s memory, its device access and your account keys stay on a device you own. Requests go out only to the model you choose and for web searches, and everything that leaves is logged so you can see it.',
   },
   {
-    q: 'Which devices does it work with?',
-    a: 'Anything Home Assistant supports, which covers thousands of devices and services, from lights and locks to thermostats, speakers and sensors. You choose which ones Merlin can see and control.',
+    q: 'What can Merlin see and control?',
+    a: 'Only what you allow. Nothing is shared by default. For each entity you choose whether Merlin can control it, only see it (so it can answer “is the door locked?” but never unlock it), or not know it exists at all. Everything else stays out of reach.',
+  },
+  {
+    q: 'When can I get it?',
+    a: 'Merlin is in early alpha. Join the waitlist and we’ll let you know as soon as you can try it.',
   },
 ]
 ---
 
 <Base
   title="Merlin"
-  description="Merlin is a personal assistant that lives in your home. It runs your devices through Home Assistant, remembers what matters, and keeps what it knows on hardware you own."
+  description="Merlin is an AI assistant built for Home Assistant. It runs your home, keeps up with your email and calendar, speaks up before you ask, and keeps what it learns on a device you own. Open source soon."
 >
-  <header class="page-head">
-    <div class="wrap">
+  <header class="page-head merlin-head">
+    <div class="wrap merlin-intro">
       <span class="eyebrow">Merlin</span>
-      <h1 class="display">A personal assistant that <span class="glow">lives at home</span></h1>
+      <h1 class="display">The AI assistant built for <span class="glow">Home Assistant</span></h1>
       <p class="lead">
-        Merlin runs your home, remembers what matters to you and answers just about anything, from a
-        small device that stays in your home. It’s in development now.
+        Merlin runs your home, keeps up with your inbox and calendar, and speaks up before you have
+        to ask. What it learns about your life stays on a device you own.
       </p>
+      <ul class="tags" aria-label="At a glance">
+        {tags.map((t) => <li>{t}</li>)}
+      </ul>
       <p class="actions">
         <a class="pill pill-strong" href="/waitlist">Join the waitlist</a>
-        <a class="pill" href="#how">How it works</a>
       </p>
     </div>
   </header>
 
-  <section class="section" aria-labelledby="ask">
+  <section class="merlin-demo" aria-label="Try Merlin">
+    <div class="wrap">
+      <HomeDemo client:load />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="smart">
     <div class="wrap split">
       <div>
-        <h2 id="ask" class="heading">Talk to it like a person</h2>
-        <p class="lead">No commands to memorize. Ask for what you want in your own words, and Merlin handles the rest.</p>
+        <span class="eyebrow">Intelligence</span>
+        <h2 id="smart" class="heading">More than flipping switches</h2>
+        <p class="lead">
+          Ask in plain words and Merlin handles the rest, at home and beyond it. Over time it learns
+          what matters to you and starts paying attention for you.
+        </p>
         <ul class="abilities">
           {
             abilities.map((a) => (
@@ -102,15 +135,16 @@ const faqs = [
   <section class="section" aria-labelledby="private">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="private" class="heading">Private by design</h2>
+        <span class="eyebrow">Privacy</span>
+        <h2 id="private" class="heading">Your life stays on your device</h2>
         <p class="lead">
-          Merlin keeps its records at home, on hardware you own. It only goes online to think and to
-          search, and everything it sends goes through one gate on the device, where it’s logged.
+          Everything Merlin learns about you is kept on a device you own. It only reaches out to think
+          and to search, and everything it sends is logged, so you can see exactly what left.
         </p>
       </div>
       <div class="flow">
         <div class="flow-home">
-          <span class="flow-label">Kept in your home</span>
+          <span class="flow-label">Kept on your device</span>
           <ul class="chips">
             {stays.map((s) => <li class="chip">{s}</li>)}
           </ul>
@@ -139,41 +173,50 @@ const faqs = [
     <div class="wrap">
       <div class="split home-intro">
         <div>
-          <span class="eyebrow">Home Assistant native</span>
-          <h2 id="home-title" class="heading">Works with the home you already have</h2>
+          <span class="eyebrow">Home automation</span>
+          <h2 id="home-title" class="heading">Built for Home Assistant</h2>
         </div>
         <div>
           <p class="lead">
-            Merlin is built on Home Assistant, the open-source home platform that supports thousands
-            of devices and services. If you already run it, Merlin works with everything you’ve set up.
+            Merlin connects to your Home Assistant and works with everything you’ve set up: lights,
+            locks, climate, media and sensors, across thousands of integrations.
           </p>
           <p class="lead">
-            Nothing is shared by default. You choose which devices Merlin can see and which it can
-            control, and it can’t reach anything else. Try it:
+            It sees only the entities you expose, and you decide which ones it can control.
           </p>
         </div>
       </div>
-      <MerlinDemo client:visible />
     </div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-title">
+  <section class="section" aria-labelledby="talk">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="how-title" class="heading">Plug and play</h2>
-        <p class="lead">As easy to set up as any smart speaker.</p>
+        <h2 id="talk" class="heading">Talk to it like a person</h2>
+        <p class="lead">
+          No commands to memorize and no exact entity names. Say what you mean, and Merlin works out
+          the rest. It answers like a capable friend: warm, direct, and short unless you want more.
+        </p>
       </div>
-      <ol class="grid steps">
-        {
-          steps.map((s, i) => (
-            <li class="card">
-              <span class="step-num">{i + 1}</span>
-              <h3 class="subheading">{s.title}</h3>
-              <p>{s.body}</p>
-            </li>
-          ))
-        }
-      </ol>
+      <ul class="phrasings" aria-label="Things you can say to Merlin">
+        {phrasings.map((p) => <li>“{p}”</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="open">
+    <div class="wrap">
+      <div class="panel open">
+        <div>
+          <span class="eyebrow">Open source</span>
+          <h2 id="open" class="heading">Open source, soon</h2>
+        </div>
+        <p class="lead">
+          Merlin is in early alpha, and we’re moving fast while we shape it. Once it reaches beta and
+          its direction has settled, we’ll open the code, so you can read it, run it, and check
+          exactly what it does.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -351,30 +394,73 @@ const faqs = [
 
   .home-intro {
     align-items: end;
-    margin-bottom: clamp(32px, 5vw, 48px);
   }
 
   .home-intro .lead:first-child {
     margin-top: 0;
   }
 
-  /* ---- steps ---- */
+  /* ---- hero and demo ---- */
 
-  .steps {
+  .merlin-head {
+    padding-block: clamp(36px, 6vw, 80px) clamp(28px, 4vw, 48px);
+  }
+
+  .merlin-intro .display {
+    max-width: 16ch;
+  }
+
+  .merlin-demo {
+    position: relative;
+  }
+
+  /* ---- talk to it ---- */
+
+  .phrasings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lotru-space-3);
     list-style: none;
   }
 
-  .step-num {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-bottom: var(--lotru-space-6);
+  .phrasings li {
+    padding: 12px 18px;
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    border-bottom-right-radius: 6px;
+    background: var(--lotru-surface);
+    font-size: 1.02rem;
+  }
+
+  /* ---- hero tags ---- */
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lotru-space-2);
+    margin-top: var(--lotru-space-6);
+    list-style: none;
+  }
+
+  .tags li {
+    padding: 4px 12px;
     border: 1px solid var(--lotru-border);
-    border-radius: 50%;
-    font-size: 0.875rem;
-    font-weight: 600;
+    border-radius: var(--lotru-radius-pill);
+    font-size: 0.85rem;
     color: var(--lotru-text-soft);
+  }
+
+  /* ---- open source ---- */
+
+  .open {
+    display: grid;
+    gap: var(--lotru-space-6) clamp(32px, 6vw, 80px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    align-items: center;
+  }
+
+  .open .lead {
+    margin-top: 0;
   }
 
   /* ---- questions ---- */
