@@ -1,146 +1,154 @@
 ---
-import Base from '../../layouts/Base.astro'
-import Email from '../../components/Email.astro'
-import { getOpenRoles } from '../../lib/content'
+import Base from "../../layouts/Base.astro";
+import Email from "../../components/Email.astro";
+import { getOpenRoles } from "../../lib/content";
 
-const roles = await getOpenRoles()
-
-const values = [
-  { title: 'Small team, real ownership', body: 'Everyone owns real parts of the product, from first sketch to shipping it.' },
-  { title: 'Hardware and software together', body: 'Merlin spans a device, an assistant and the home around it. The best ideas cross those lines.' },
-  { title: 'Privacy is engineering', body: 'We treat privacy as a constraint we design and build to, not a promise in the fine print.' },
-]
+const roles = await getOpenRoles();
 ---
 
 <Base
-  title="Careers"
-  description="Help build Merlin, a private, genuinely smart assistant for the home. See open roles at Lotru, or introduce yourself."
+    title="Careers"
+    description="Help build Merlin, a private, genuinely smart assistant for the home. See open roles at Lotru, or introduce yourself."
 >
-  <header class="page-head">
-    <div class="wrap">
-      <span class="eyebrow">Careers</span>
-      <h1 class="display">Help build an assistant <span class="glow">people trust</span></h1>
-      <p class="lead">
-        Lotru is small and early. If you care about privacy, craft, and technology that’s a pleasure
-        to live with, we’d like to hear from you.
-      </p>
-    </div>
-  </header>
+    <header class="page-head">
+        <div class="wrap">
+            <span class="eyebrow">Careers</span>
+            <h1 class="display">
+                Help build an assistant <span class="glow">people trust</span>
+            </h1>
+            <p class="lead">
+                Lotru is small and early. If you care about protecting privacy
+                while building great products that are a pleasure to live with,
+                we’d like to hear from you.
+            </p>
+        </div>
+    </header>
 
-  <section class="section" aria-labelledby="how">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="how" class="heading">How we work</h2>
-      </div>
-      <div class="grid">
-        {
-          values.map((v) => (
-            <article class="card">
-              <h3 class="subheading">{v.title}</h3>
-              <p>{v.body}</p>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="roles" aria-labelledby="roles-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="roles-title" class="heading">Open roles</h2>
-      </div>
-      {
-        roles.length > 0 ? (
-          <>
-            <ul class="roles">
-              {roles.map((r) => (
-                <li>
-                  <a class="role" href={`/careers/${r.id}`}>
-                    <span class="role-main">
-                      <span class="role-title">{r.data.title}</span>
-                      <span class="role-summary">{r.data.summary}</span>
-                    </span>
-                    <span class="role-meta">
-                      {r.data.team} · {r.data.location} · {r.data.type}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p class="lead roles-note">
-              Don’t see the right fit? <Email class="text-link" label="Introduce yourself" subject="Careers at Lotru" />.
-            </p>
-          </>
-        ) : (
-          <div class="panel none">
-            <h3 class="subheading">No open roles right now</h3>
-            <p class="body-soft">
-              We aren’t hiring for specific roles yet, but we’re always glad to meet great people. Tell
-              us about yourself and what you’d like to work on.
-            </p>
-            <p class="actions">
-              <Email class="pill pill-strong" label="Introduce yourself" subject="Careers at Lotru" />
-            </p>
-          </div>
-        )
-      }
-    </div>
-  </section>
+    <section class="section roles-section" id="roles" aria-labelledby="roles-title">
+        <div class="wrap">
+            <div class="section-head">
+                <h2 id="roles-title" class="heading">
+                    Open roles
+                </h2>
+            </div>
+            {roles.length > 0 ? (
+                <>
+                    <ul class="roles">
+                        {roles.map((r) => (
+                            <li>
+                                <a class="role" href={`/careers/${r.id}`}>
+                                    <span class="role-main">
+                                        <span class="role-title">
+                                            {r.data.title}
+                                        </span>
+                                        <span class="role-summary">
+                                            {r.data.summary}
+                                        </span>
+                                    </span>
+                                    <span class="role-meta">
+                                        {r.data.team} · {r.data.location} ·{" "}
+                                        {r.data.type}
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                    <p class="lead roles-note">
+                        Don’t see the right fit?{" "}
+                        <Email
+                            class="text-link"
+                            label="Introduce yourself"
+                            subject="Careers at Lotru"
+                        />
+                        .
+                    </p>
+                </>
+            ) : (
+                <div class="panel none">
+                    <h3 class="subheading">No open roles right now</h3>
+                    <p class="body-soft">
+                        We aren’t hiring for specific roles yet, but we’re
+                        always glad to meet great people. Tell us about yourself
+                        and what you’d like to work on.
+                    </p>
+                    <p class="actions">
+                        <Email
+                            class="pill pill-strong"
+                            label="Introduce yourself"
+                            subject="Careers at Lotru"
+                        />
+                    </p>
+                </div>
+            )}
+        </div>
+    </section>
 </Base>
 
 <style>
-  .roles {
-    list-style: none;
-    border-top: 1px solid var(--hairline);
-  }
+    /* A short page: the header already leaves room above, so keep the roles close. */
+    .roles-section {
+        padding-block: 0 clamp(40px, 6vw, 80px);
+    }
 
-  .roles li {
-    border-bottom: 1px solid var(--hairline);
-  }
+    .roles-section .section-head {
+        margin-bottom: var(--lotru-space-6);
+    }
 
-  .role {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 32px;
-    padding: 24px 4px;
-    text-decoration: none;
-    transition: background var(--lotru-duration-fast);
-  }
+    .none {
+        padding: clamp(24px, 3.5vw, 40px);
+    }
 
-  .role:hover {
-    background: color-mix(in srgb, var(--lotru-text) 3%, transparent);
-  }
+    .roles {
+        list-style: none;
+        border-top: 1px solid var(--hairline);
+    }
 
-  .role-main {
-    display: grid;
-    gap: 4px;
-    max-width: 60ch;
-  }
+    .roles li {
+        border-bottom: 1px solid var(--hairline);
+    }
 
-  .role-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
+    .role {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px 32px;
+        padding: 24px 4px;
+        text-decoration: none;
+        transition: background var(--lotru-duration-fast);
+    }
 
-  .role-summary,
-  .role-meta {
-    color: var(--lotru-text-soft);
-  }
+    .role:hover {
+        background: color-mix(in srgb, var(--lotru-text) 3%, transparent);
+    }
 
-  .role-meta {
-    font-size: 0.875rem;
-  }
+    .role-main {
+        display: grid;
+        gap: 4px;
+        max-width: 60ch;
+    }
 
-  .roles-note {
-    margin-top: var(--lotru-space-8);
-  }
+    .role-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
 
-  .none p {
-    max-width: 52ch;
-    margin-top: var(--lotru-space-3);
-  }
+    .role-summary,
+    .role-meta {
+        color: var(--lotru-text-soft);
+    }
+
+    .role-meta {
+        font-size: 0.875rem;
+    }
+
+    .roles-note {
+        margin-top: var(--lotru-space-8);
+    }
+
+    .none p {
+        max-width: 60ch;
+        margin-top: var(--lotru-space-3);
+    }
 </style>
