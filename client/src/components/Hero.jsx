@@ -77,7 +77,7 @@ export default function Hero() {
           <span ref={glowRef} className="tagline-glow">Finally smart.</span>
         </h1>
         <p className="hero-lead">
-          Meet Merlin, a personal assistant that lives in your home, runs on hardware you own, and keeps what it knows to itself.
+          Meet Merlin, a personal assistant that lives in your home, runs on hardware you own, and keeps what it knows private.
         </p>
         <div className="hero-actions">
           <a className="pill pill-strong" href="/waitlist">Join the waitlist</a>

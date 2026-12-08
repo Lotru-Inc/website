@@ -37,12 +37,12 @@ const kept = [
 ];
 const sent = [
     {
-        title: "Choose your model",
-        body: "Choose our optimized models (which never save data), or run a local model through any OpenAI-compatible API.",
+        title: "Customize your model",
+        body: "Choose our optimized models (which do not save data), or run a local model through any OpenAI-compatible API.",
     },
     {
         title: "Web search",
-        body: "Only when Merlin needs to search the internet. Your searches are never saved.",
+        body: "Only when Merlin needs to search the internet. Your searches are not saved.",
     },
 ];
 
@@ -67,7 +67,7 @@ const phrases = [
 // Rows the bubbles appear in, one bubble per row at most, so they never overlap. The
 // first few start filled, which is also what shows without JavaScript.
 const SLOTS = 6;
-const startShown = [0, 2, 3, 5];
+const startShown = [0, 1, 3, 4];
 
 // Targeted at the person we're building for first: an AI-forward Home Assistant user
 // who cares about privacy.
@@ -117,15 +117,14 @@ const faqs = [
                         Meet <span class="glow">Merlin</span>
                     </span>
                     <span class="m-tagline">
-                        It knows you.{" "}
-                        <span class="m-nowrap">It tells no one.</span>
+                        <span>It knows you.</span> <span>It tells no one.</span>
                     </span>
                 </h1>
                 <p class="lead">
                     Merlin keeps up with your email and calendar, speaks up
                     before you have to ask, and runs your home through
-                    Home&nbsp;Assistant. Private by default, your data stays on
-                    hardware you own.
+                    Home&nbsp;Assistant. Private by default, your data only gets
+                    saved on the device you own.
                 </p>
                 <p class="actions">
                     <a class="pill pill-strong" href="/waitlist">
@@ -141,7 +140,7 @@ const faqs = [
     </header>
 
     <section class="m-section" aria-labelledby="smart">
-        <div class="wrap m-split">
+        <div class="wrap m-split m-split-top">
             <header class="m-head" data-reveal>
                 <span class="eyebrow">Intelligence</span>
                 <h2 id="smart" class="m-statement">
@@ -180,7 +179,7 @@ const faqs = [
                 <p class="lead">
                     We strongly believe privacy is a fundamental right. What
                     Merlin learns about your life is kept on a device you own,
-                    not in someone else's possession.
+                    not in someone else’s possession.
                 </p>
             </header>
 
@@ -244,7 +243,7 @@ const faqs = [
     <section class="m-section" aria-labelledby="home">
         <div class="wrap m-split">
             <header class="m-head" data-reveal>
-                <span class="eyebrow">Smart Home Integration</span>
+                <span class="eyebrow">Home</span>
                 <h2 id="home" class="m-statement">
                     Works with your Home&nbsp;Assistant.
                 </h2>
@@ -253,15 +252,27 @@ const faqs = [
                     of integrations. Merlin sees only what you choose to expose.
                 </p>
             </header>
-            <div class="m-says" data-reveal data-phrases={JSON.stringify(phrases)}>
-                <ul class="visually-hidden" aria-label="Things you can say to Merlin">
-                    {phrases.map((p) => <li>“{p}”</li>)}
+            <div
+                class="m-says"
+                data-reveal
+                data-phrases={JSON.stringify(phrases)}
+            >
+                <ul
+                    class="visually-hidden"
+                    aria-label="Things you can say to Merlin"
+                >
+                    {phrases.map((p) => (
+                        <li>“{p}”</li>
+                    ))}
                 </ul>
                 <div class="m-says-rows" aria-hidden="true">
                     {Array.from({ length: SLOTS }, (_, i) => {
                         const n = startShown.indexOf(i);
                         return (
-                            <p class="m-say" data-align={["end", "center", "start"][i % 3]}>
+                            <p
+                                class="m-say"
+                                data-align={["end", "center"][i % 2]}
+                            >
                                 <span class:list={[n >= 0 && "on"]}>
                                     {n >= 0 ? `“${phrases[n]}”` : ""}
                                 </span>
@@ -313,12 +324,16 @@ const faqs = [
     const says = document.querySelector<HTMLElement>(".m-says");
     if (says && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const phrases: string[] = JSON.parse(says.dataset.phrases ?? "[]");
-        const bubbles = [...says.querySelectorAll<HTMLElement>(".m-say span")];
+        const all = [...says.querySelectorAll<HTMLElement>(".m-say span")];
+        // Phones hide some rows (see .m-say); use only the rows on screen.
+        const rows = () =>
+            all.filter((b) => b.parentElement!.offsetParent !== null);
         const HOLD = 4200; // ms a bubble stays
         const EVERY = 1300; // ms between new bubbles
         const FADE = 900; // matches the CSS transition
         const MAX = 4;
-        const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+        const pick = <T,>(list: T[]) =>
+            list[Math.floor(Math.random() * list.length)];
         let timer = 0;
 
         const hide = (b: HTMLElement) => {
@@ -327,29 +342,53 @@ const faqs = [
                 if (!b.classList.contains("on")) b.textContent = "";
             }, FADE);
         };
-        // The bubbles shown at first fade out one by one.
-        bubbles
-            .filter((b) => b.classList.contains("on"))
-            .forEach((b, i) => setTimeout(() => hide(b), 1800 + i * 1100));
+        // The bubbles shown at first (also the no-JS view) fade out one by one, starting
+        // once the section is on screen, so nobody arrives to an empty stage.
+        let started = false;
+        const start = () => {
+            started = true;
+            all.forEach((b) => {
+                if (b.textContent && !rows().includes(b)) b.textContent = "";
+            });
+            rows()
+                .filter((b) => b.classList.contains("on"))
+                .forEach((b, i) => setTimeout(() => hide(b), 2400 + i * 1300));
+        };
 
         const tick = () => {
+            const bubbles = rows();
             const shown = bubbles.filter((b) => b.textContent);
-            if (shown.length >= MAX) return;
+            if (shown.length >= Math.min(MAX, bubbles.length - 1)) return;
             const free = bubbles.filter((b) => !b.textContent);
             const used = new Set(shown.map((b) => b.textContent));
             const choices = phrases.filter((p) => !used.has(`“${p}”`));
             if (!free.length || !choices.length) return;
             const b = pick(free);
             b.textContent = `“${pick(choices)}”`;
-            b.parentElement!.dataset.align = pick(["start", "center", "end"]);
-            requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add("on")));
+            b.parentElement!.dataset.align = pick(["center", "end"]);
+            requestAnimationFrame(() =>
+                requestAnimationFrame(() => b.classList.add("on")),
+            );
             setTimeout(() => hide(b), HOLD);
         };
 
         new IntersectionObserver(([e]) => {
             clearInterval(timer);
-            if (e.isIntersecting) timer = window.setInterval(tick, EVERY);
+            if (!e.isIntersecting) return;
+            if (!started) start();
+            else tick(); // coming back: fill an empty row straight away
+            timer = window.setInterval(tick, EVERY);
         }).observe(says);
+    }
+
+    // The privacy wires' sparks only travel while the diagram is on screen.
+    const wires = document.querySelector<SVGSVGElement>(".vault-wires");
+    if (wires) {
+        new IntersectionObserver(([e]) =>
+            e.isIntersecting
+                ? wires.unpauseAnimations()
+                : wires.pauseAnimations(),
+        ).observe(wires);
     }
 
     // Reveal each marked block once as it scrolls into view.
@@ -443,13 +482,18 @@ const faqs = [
         max-width: none;
     }
 
-    .m-nowrap {
-        white-space: nowrap;
+    /* "Meet Merlin" stays the biggest type on the page. */
+    .m-title .display {
+        font-size: clamp(2.75rem, 6.4vw, 5.5rem);
+    }
+
+    /* One sentence per line, at every width. */
+    .m-tagline span {
+        display: block;
     }
 
     .m-tagline {
         display: block;
-        max-width: 18ch;
         margin-top: var(--lotru-space-4);
         font-size: clamp(1.6rem, 3vw, 2.4rem);
         font-weight: 600;
@@ -522,6 +566,12 @@ const faqs = [
 
     .m-split > .m-head {
         margin-bottom: 0;
+    }
+
+    /* The heading starts level with its first card, so the card never shows up alone
+       under the hero. */
+    .m-split-top {
+        align-items: start;
     }
 
     @media (max-width: 860px) {
@@ -707,9 +757,9 @@ const faqs = [
         text-wrap: pretty;
     }
 
-    /* Phones and narrow tablets: the ring, then what leaves it, stacked on the same
-       left edge as the text. */
-    @media (max-width: 760px) {
+    /* Phones and tablets: the ring, then what leaves it, stacked on the same left edge
+       as the text. (Side by side, the label would crowd the first destination.) */
+    @media (max-width: 1000px) {
         .vault {
             --d: min(300px, 78vw);
             grid-template-columns: 1fr;
@@ -740,9 +790,16 @@ const faqs = [
             );
         }
 
+        /* Stacked, it titles the list below, so it reads as a subheading rather
+           than a section eyebrow. */
         .vault-out-label {
             position: static;
             margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            text-transform: none;
+            color: var(--lotru-text);
         }
     }
 
@@ -765,6 +822,21 @@ const faqs = [
         display: flex;
         height: 50px;
         align-items: center;
+    }
+
+    /* Phones: four shorter rows, so the stage is never a long blank stretch. */
+    @media (max-width: 860px) {
+        .m-says-rows {
+            gap: 10px;
+        }
+
+        .m-say {
+            height: 44px;
+        }
+
+        .m-say:nth-child(n + 5) {
+            display: none;
+        }
     }
 
     .m-say[data-align="end"] {

@@ -1,65 +1,86 @@
 ---
-import Base from '../../layouts/Base.astro'
-import WaitlistForm from '../../components/WaitlistForm.astro'
+import Base from "../../layouts/Base.astro";
+import WaitlistForm from "../../components/WaitlistForm.astro";
 ---
 
 <Base
-  title="Join the waitlist"
-  description="Merlin is a private, genuinely smart assistant for your home. Join the waitlist and we’ll email you when it’s ready."
+    title="Join the waitlist"
+    description="Merlin is a private, genuinely smart assistant for your home. Join the waitlist and we’ll email you when it’s ready."
 >
-  <header class="page-head waitlist-head">
-    <div class="wrap">
-      <span class="eyebrow">Waitlist</span>
-      <h1 class="display">Be first to <span class="glow">meet Merlin</span></h1>
-      <p class="lead">
-        Merlin is a personal assistant that lives in your home, runs the devices you already have,
-        and keeps what it knows to itself. It’s in development now. Leave your email and we’ll tell
-        you when it’s ready.
-      </p>
-      <p id="try-again" class="try-again" role="alert">
-        That didn’t go through. Check your email address and try again.
-      </p>
-      <div class="form"><WaitlistForm label="Your email" showLabel /></div>
-    </div>
-  </header>
+    <header class="page-head waitlist-head">
+        <div class="wrap">
+            <span class="eyebrow">Waitlist</span>
+            <h1 class="display">
+                Be first to <span class="glow">meet Merlin</span>
+            </h1>
+            <p class="lead">
+                Merlin is a personal assistant that lives in your home, runs the
+                devices you already have, and keeps what it knows private. It’s
+                in development now. Leave your email and we’ll tell you when
+                it’s ready.
+            </p>
+            <p id="try-again" class="try-again" role="alert">
+                That didn’t go through. Check your email address and try again.
+            </p>
+            <div class="form">
+                <WaitlistForm label="Your email" showLabel />
+            </div>
+        </div>
+    </header>
 
-  <section class="section" aria-labelledby="more">
-    <div class="wrap">
-      <div class="grid">
-        <article class="card">
-          <h2 id="more" class="subheading">What is Merlin?</h2>
-          <p>A personal assistant for your home, built on Home Assistant and kept on hardware you own.</p>
-          <p class="more"><a class="arrow-link" href="/merlin">Meet Merlin</a></p>
-        </article>
-        <article class="card">
-          <h2 class="subheading">Who’s building it?</h2>
-          <p>Lotru, a company built on one idea: your home should be smart for you.</p>
-          <p class="more"><a class="arrow-link" href="/about">About Lotru</a></p>
-        </article>
-      </div>
-    </div>
-  </section>
+    <section class="section" aria-labelledby="more">
+        <div class="wrap">
+            <div class="grid">
+                <article class="card">
+                    <h2 id="more" class="subheading">
+                        What is Merlin?
+                    </h2>
+                    <p>
+                        A personal assistant for your home, built on Home
+                        Assistant and kept on hardware you own.
+                    </p>
+                    <p class="more">
+                        <a class="arrow-link" href="/merlin">
+                            Meet Merlin
+                        </a>
+                    </p>
+                </article>
+                <article class="card">
+                    <h2 class="subheading">Who’s building it?</h2>
+                    <p>
+                        Lotru, a company built on one idea: your home should be
+                        smart for you.
+                    </p>
+                    <p class="more">
+                        <a class="arrow-link" href="/about">
+                            About Lotru
+                        </a>
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
 </Base>
 
 <style>
-  /* Shown only when a no-JavaScript sign-up fails (the API redirects to #try-again). */
-  .try-again {
-    display: none;
-    margin-top: var(--lotru-space-6);
-    color: var(--lotru-coral);
-  }
+    /* Shown only when a no-JavaScript sign-up fails (the API redirects to #try-again). */
+    .try-again {
+        display: none;
+        margin-top: var(--lotru-space-6);
+        color: var(--lotru-coral);
+    }
 
-  .try-again:target {
-    display: block;
-  }
+    .try-again:target {
+        display: block;
+    }
 
-  .form {
-    max-width: 520px;
-    margin-top: var(--lotru-space-8);
-  }
+    .form {
+        max-width: 520px;
+        margin-top: var(--lotru-space-8);
+    }
 
-  .more {
-    margin-top: var(--lotru-space-6) !important;
-    color: var(--lotru-text) !important;
-  }
+    .more {
+        margin-top: var(--lotru-space-6) !important;
+        color: var(--lotru-text) !important;
+    }
 </style>
