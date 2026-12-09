@@ -45,7 +45,7 @@ const founders = [
             "Before that, he was a flight software engineer at SpaceX and the responsible engineer for many missions including NASA’s DART, Inspiration4 and more than four crewed missions. He also worked at Amazon Robotics and Tesla, and holds a B.S. and M.S. in Robotics Engineering from WPI.",
         ],
         // Ids from lib/companies.js
-        companies: ["spacex", "inversion", "tesla", "amazon-robotics"],
+        companies: ["inversion", "spacex", "tesla", "amazon-robotics"],
         // Kinds from components/SocialLinks.astro
         links: [
             { kind: "website", href: "https://alextac.com" },
@@ -148,7 +148,9 @@ const founders = [
                             ))}
                         </div>
                         <div class="person-foot">
-                            <CompanyLogos ids={f.companies} />
+                            <div class="foot-logos">
+                                <CompanyLogos ids={f.companies} />
+                            </div>
                             <SocialLinks name={f.name} links={f.links} />
                         </div>
                     </div>
@@ -476,6 +478,30 @@ const founders = [
         justify-content: space-between;
         gap: var(--lotru-space-4) var(--lotru-space-8);
         margin-top: var(--lotru-space-6);
+    }
+
+    /* Once the photo is on top, the logos move up to sit centered under the name and
+       title, above the bio; the links stay below it. */
+    @media (max-width: 1159px) {
+        .person-body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .person-foot {
+            display: contents;
+        }
+
+        .foot-logos {
+            order: -1;
+            display: flex;
+            justify-content: center;
+            margin-bottom: var(--lotru-space-6);
+        }
+
+        .person-body > .prose {
+            margin-bottom: var(--lotru-space-4);
+        }
     }
 
     /* ---- contact ---- */
