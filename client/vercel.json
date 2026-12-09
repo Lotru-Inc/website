@@ -17,6 +17,11 @@
     {
       "source": "/brand/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "preview.lotru.com" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
 }
