@@ -8,6 +8,22 @@ To open the dev server from another device, list its hostnames in an untracked `
 
 PNG, JPG, and JPEG images are stored with Git LFS. Install Git LFS and run `git lfs install` before adding images; run `git lfs pull` to download existing images after cloning.
 
+## Deploys
+
+- **main → [preview.lotru.com](https://preview.lotru.com).** Every merge to `main` deploys there. Preview is password protected and sends `noindex`, so it's safe to share drafts.
+- **Releases → [lotru.com](https://lotru.com).** Publishing a full GitHub release (not a draft or prerelease, though promoting a prerelease to full counts) runs `.github/workflows/release.yml`, which moves the `production` branch to the release's tag. Vercel deploys production from that branch. The tag has to be on `main`, so anything released has already been on preview, and a release never moves production backwards.
+- **Pull requests** get their own Vercel preview URL, as before.
+
+To ship: check preview, then create a release (for example `gh release create v1.3.0 --generate-notes`). To roll back to an older release, run the Release workflow by hand with that tag. To rebuild the current release (say, after changing an environment variable), use Redeploy on it in Vercel. Don't push to `production` directly, and avoid Vercel's Instant Rollback: until it's undone in Vercel, new releases build but don't go live.
+
+Preview uses the Vercel **Preview** environment variables. Without `RESEND_API_KEY` set for Preview, the waitlist form there shows an error. With it, test sign-ups become real Resend contacts, so give Preview its own `RESEND_WAITLIST_SEGMENT_ID` to keep them apart.
+
+This also depends on Vercel project settings, which the repo can't hold:
+
+- Vercel → Settings → Git: Production Branch is `production`.
+- Vercel → Settings → Domains: `preview.lotru.com` is connected to the Preview environment, Git branch `main`.
+- Vercel → Settings → Deployment Protection: Standard Protection with Password Protection.
+
 ## Pages
 
 | Path | Source |

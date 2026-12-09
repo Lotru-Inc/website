@@ -1,0 +1,89 @@
+# Publishing a GitHub release deploys it to lotru.com.
+#
+# Vercel builds production from the `production` branch (Settings → Git → Production
+# Branch), and nobody commits to that branch by hand. This workflow moves it to the
+# release's commit, and Vercel deploys from that push. `main` deploys only to
+# preview.lotru.com.
+#
+# A published release only moves production forward. To roll back to an older release,
+# run this workflow by hand with its tag. Avoid Vercel's Instant Rollback: it stops new
+# production deploys from going live until it is undone in Vercel.
+
+name: Release
+
+on:
+  release:
+    # Fires for a full release, and for a prerelease when it's marked as a full release.
+    # Never for a prerelease or a draft.
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy (for example v1.2.0)
+        required: true
+
+permissions:
+  contents: write
+
+# One deploy at a time. If several releases queue up, GitHub keeps only the newest
+# waiting run, which is the one that should go out.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # A manual run can name any tag, so check it belongs to a full, published release.
+      - name: Check the release
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          state=$(gh release view "$TAG" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"') || {
+            echo "::error::No release for tag $TAG"
+            exit 1
+          }
+          if [ "$state" != "false false" ]; then
+            echo "::error::$TAG is a draft or a prerelease"
+            exit 1
+          fi
+
+      - name: Find the release commit
+        id: commit
+        run: |
+          sha=$(git rev-parse --verify "refs/tags/$TAG^{commit}") || {
+            echo "::error::No tag named $TAG"
+            exit 1
+          }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # Releases only ship what has already been on main, and so on preview.lotru.com.
+      - name: Check the commit is on main
+        run: |
+          git merge-base --is-ancestor "${{ steps.commit.outputs.sha }}" origin/main || {
+            echo "::error::$TAG points at a commit that isn't on main"
+            exit 1
+          }
+
+      # Publishing a release for an older tag, or two releases finishing out of order,
+      # must not roll production back. Only a manual run may move it backwards.
+      - name: Check production only moves forward
+        if: github.event_name == 'release'
+        run: |
+          if git rev-parse --verify --quiet origin/production > /dev/null &&
+            ! git merge-base --is-ancestor origin/production "${{ steps.commit.outputs.sha }}"; then
+            echo "::error::$TAG is older than what's on production. To roll back on purpose, run this workflow by hand."
+            exit 1
+          fi
+
+      - name: Point production at the release
+        run: |
+          git push --force origin "${{ steps.commit.outputs.sha }}:refs/heads/production"
+          echo "Deploying $TAG (${{ steps.commit.outputs.sha }}) to production" >> "$GITHUB_STEP_SUMMARY"
