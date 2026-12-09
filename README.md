@@ -2,7 +2,7 @@
 
 lotru.com, built with [Astro](https://astro.build) and deployed on Vercel. The site lives in `client/`.
 
-Needs Node 24 (Astro 7 requires 22.23.4 or later) and pnpm. Install the dependencies once with `pnpm --dir client install`, then run `pnpm dev`, or `pnpm build` to build into `client/.vercel/output`.
+Needs Node 26 (Astro 7 requires 22.23.4 or later) and pnpm. Install the dependencies once with `pnpm --dir client install`, then run `pnpm dev`, or `pnpm build` to build into `client/.vercel/output`.
 
 To open the dev server from another device, list its hostnames in an untracked `client/.env.local` as `DEV_ALLOWED_HOSTS=host1,host2`.
 
