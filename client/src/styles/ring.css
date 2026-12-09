@@ -1,0 +1,91 @@
+/* The ring of light (Ring.jsx), its halo of dots (HaloDots.jsx) and its speech bubbles
+   (RingVoice.jsx), wherever they appear. Each page sizes its .ring-slot and leaves room
+   around it for the bubbles. */
+
+/* One transparent canvas, sized to the ring and its glow and moved over the slot from
+   JS, relative to its positioned ancestor (the hero). It may hang past the viewport's
+   sides; the hero clips that.
+   See Ring.jsx. */
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.ring-slot {
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+/* ---------- what the ring hears ---------- */
+
+/* Requests to Merlin as speech bubbles around the ring, one at a time (RingVoice.jsx).
+   Each is anchored just outside the ring at its angle (--cos, --sin) and grows outward,
+   with its tail corner toward the ring. --nudge keeps it on screen. */
+.bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+
+.bubble {
+  /* --reach (set from RingVoice.jsx): anchor distance from the centre, as a fraction
+     of the slot. */
+  position: absolute;
+  left: calc(50% + var(--cos) * var(--reach) * 100%);
+  top: calc(50% + var(--sin) * var(--reach) * 100%);
+  width: max-content;
+  max-width: min(230px, 46vw);
+  padding: 10px 15px;
+  border: 1px solid var(--lotru-border);
+  border-radius: 18px;
+  background: var(--lotru-surface);
+  color: var(--lotru-text);
+  font-size: clamp(0.84rem, 1.1vw, 0.95rem);
+  line-height: 1.4;
+  text-align: left;
+  text-wrap: balance;
+  translate: calc(-50% + var(--cos) * 50% + var(--nudge, 0px)) calc(-50% + var(--sin) * 50%);
+  opacity: 0;
+  animation: bubble 4.2s var(--lotru-ease) forwards;
+}
+
+.bubble.tail-top-left { border-top-left-radius: 5px; transform-origin: top left; }
+.bubble.tail-top-right { border-top-right-radius: 5px; transform-origin: top right; }
+.bubble.tail-bottom-left { border-bottom-left-radius: 5px; transform-origin: bottom left; }
+.bubble.tail-bottom-right { border-bottom-right-radius: 5px; transform-origin: bottom right; }
+
+/* One bubble's whole life: pop in from its tail, hold, fade. Matches HOLD in RingVoice.jsx. */
+@keyframes bubble {
+  0% { opacity: 0; transform: scale(0.86); filter: blur(4px); }
+  12% { opacity: 1; transform: none; filter: none; }
+  82% { opacity: 1; transform: none; filter: none; }
+  100% { opacity: 0; transform: scale(0.97); filter: blur(3px); }
+}
+
+@media (max-width: 900px) {
+  .bubble {
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- the halo ---------- */
+
+/* The field of stars around the ring (HaloDots.jsx), behind the ring's canvas. */
+.halo {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  animation: fade 3.2s var(--lotru-ease) 0.4s forwards;
+}

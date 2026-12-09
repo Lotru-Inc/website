@@ -1,0 +1,114 @@
+---
+// lotru.com/blog. A rest route so getStaticPaths can return nothing: with no published
+// posts there is no /blog page at all (and no nav link; see components/Header.astro).
+import Base from '../../layouts/Base.astro'
+import { formatDate, getPosts } from '../../lib/content'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  return posts.length ? [{ params: { index: undefined }, props: { posts } }] : []
+}
+
+const { posts } = Astro.props
+---
+
+<Base title="Blog" description="News and notes from Lotru, the team building Merlin.">
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Lotru blog" href="/blog/rss.xml" />
+
+  <header class="page-head">
+    <div class="wrap">
+      <span class="eyebrow">Blog</span>
+      <h1 class="display">News and notes</h1>
+      <p class="lead">What we’re building, and what we’re learning along the way.</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="posts">
+        {
+          posts.map((p) => (
+            <li>
+              <a class="post" href={`/blog/${p.id}`}>
+                <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+                <span class="post-main">
+                  <span class="post-title">
+                    {p.data.title}
+                    {p.data.draft && <span class="draft">Draft</span>}
+                  </span>
+                  <span class="post-desc">{p.data.description}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .posts {
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .posts li {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .post {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 8px 32px;
+    padding: 28px 4px;
+    text-decoration: none;
+    transition: background var(--lotru-duration-fast);
+  }
+
+  .post:hover {
+    background: color-mix(in srgb, var(--lotru-text) 3%, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .post {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  time {
+    padding-top: 3px;
+    font-size: 0.875rem;
+    color: var(--lotru-text-soft);
+  }
+
+  .post-main {
+    display: grid;
+    gap: 6px;
+    max-width: 62ch;
+  }
+
+  .post-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .post-desc {
+    color: var(--lotru-text-soft);
+  }
+
+  .draft {
+    margin-left: 10px;
+    padding: 2px 8px;
+    border: 1px dashed var(--lotru-border);
+    border-radius: var(--lotru-radius-pill);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    color: var(--lotru-text-soft);
+  }
+</style>

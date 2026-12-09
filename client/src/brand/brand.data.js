@@ -6,8 +6,8 @@ export const BASE = '/brand'
 
 export const meta = {
   name: 'Lotru',
-  version: '0.1.0',
-  updated: '2026-11-08',
+  version: '0.3.0',
+  updated: '2026-12-06',
   summary:
     'Logos, color, typography, ring motif, UI tokens and voice for Lotru.',
 }
@@ -25,7 +25,8 @@ export const resources = [
 export const neutrals = [
   { id: 'night', name: 'Night', hex: '#0a0908', use: 'Page background on dark. Text and logo letters on light.' },
   { id: 'coal', name: 'Coal', hex: '#161412', use: 'Raised surfaces on dark.' },
-  { id: 'bone', name: 'Bone', hex: '#e8dfd0', use: 'Page background on light.' },
+  { id: 'linen', name: 'Linen', hex: '#f3eee5', use: 'Page background on light.' },
+  { id: 'bone', name: 'Bone', hex: '#e8dfd0', use: 'Borders, secondary fills and tiles on light.' },
   { id: 'paper', name: 'Paper', hex: '#fbf8f4', use: 'Text and logo letters on dark. Raised surfaces on light.' },
 ]
 
@@ -40,7 +41,7 @@ export const accents = [
 ]
 
 export const semantic = [
-  { id: 'bg', dark: '#0a0908', light: '#e8dfd0', use: 'Page background.' },
+  { id: 'bg', dark: '#0a0908', light: '#f3eee5', use: 'Page background.' },
   { id: 'surface', dark: '#161412', light: '#fbf8f4', use: 'Cards and raised panels.' },
   { id: 'text', dark: '#fbf8f4', light: '#0a0908', use: 'Primary text.' },
   { id: 'text-soft', dark: 'rgba(251, 248, 244, 0.62)', light: 'rgba(10, 9, 8, 0.68)', use: 'Secondary text. Safe for body copy.' },
@@ -48,11 +49,15 @@ export const semantic = [
   { id: 'border', dark: 'rgba(251, 248, 244, 0.18)', light: 'rgba(10, 9, 8, 0.45)', use: 'Hairlines and control outlines.' },
 ]
 
-// The ring's own palette, walked clockwise. It belongs to the logo and is separate from the
-// accents. Must match brand/build_logo.py and STOPS in client/src/Ring.jsx.
-const ringStops = {
+// The ring's own palette, walked clockwise, separate from the accents. The single source
+// for the animated ring and its halo (via client/src/lib/ring.js), tokens.css and this page.
+// Light has an orchid (#c77ad6) between periwinkle and amber: on light paper those two
+// blend through a muddy grey-mauve otherwise. The static logo files (brand/build_logo.py)
+// were drawn before the orchid and keep the six-stop light palette; at logo sizes the
+// difference doesn't show.
+export const ringStops = {
   dark: ['#ffb25c', '#ff7a59', '#f2618f', '#b77cf0', '#7d93ff', '#ffc77a', '#ffb25c'],
-  light: ['#f39a3e', '#f0663b', '#db4585', '#9466ee', '#5f78f0', '#f0a040', '#f39a3e'],
+  light: ['#f39a3e', '#f0663b', '#db4585', '#9466ee', '#5f78f0', '#c77ad6', '#f0a040', '#f39a3e'],
 }
 const conic = (key) => `conic-gradient(from 20deg, ${ringStops[key].join(', ')})`
 
@@ -68,7 +73,8 @@ export const gradients = [
     id: 'glow',
     name: 'Glow',
     dark: 'linear-gradient(92deg, #ffc285 0%, #ff8a5c 30%, #f2649a 62%, #a98bff 100%)',
-    light: 'linear-gradient(92deg, #f39a3e 0%, #f0663b 30%, #db4585 62%, #9466ee 100%)',
+    // Deeper on light so every stop keeps at least 3.4:1 contrast with the page.
+    light: 'linear-gradient(92deg, #c4651a 0%, #cf4a1c 30%, #c7356f 62%, #8355dc 100%)',
     use: 'Clipped to display text, one phrase at a time. Display sizes only.',
   },
 ]
@@ -76,7 +82,7 @@ export const gradients = [
 export const colorRules = [
   'Neutrals carry the page. Color comes from the accents and gradients, used sparingly.',
   'Use the dark-mode accent values on dark backgrounds and the light-mode values on light backgrounds.',
-  'Dark is the default theme for Lotru surfaces.',
+  'Lotru’s website and product surfaces are dark. The light palette is for the logo and for materials on light backgrounds.',
 ]
 
 // ---------------------------------------------------------------- type
@@ -204,8 +210,9 @@ export const ringRules = {
   ],
   behavior: [
     { property: 'Breath cycle', value: '7 s', note: 'Slow sine pulse in thickness and bloom.' },
-    { property: 'Gradient drift', value: '0.06 rad/s', note: 'The conic gradient turns slowly.' },
-    { property: 'Attention', value: 'Follows pointer', note: 'Thickens and brightens toward the pointer.' },
+    { property: 'Gradient', value: 'Fixed', note: 'Starts at the top and walks clockwise. It does not turn, so the halo around it stays matched.' },
+    { property: 'Attention', value: 'Follows pointer', note: 'Thickens and brightens toward the pointer, and toward each speech bubble.' },
+    { property: 'Halo', value: 'Sunflower dots', note: 'Static dots around the ring, spaced like sunflower seeds, fading out with distance. The nearest take the ring’s color at their angle. Kept clear of the nav and headline.' },
     { property: 'Knock', value: '2 pulses, 190 ms apart', note: 'A dip and rebound with an outward ripple.' },
     { property: 'Reduced motion', value: 'Static', note: 'Honor prefers-reduced-motion: no breathing, drift or ripples.' },
   ],
@@ -248,8 +255,9 @@ export const texture = {
 
 export const uiRules = [
   'Build from --lotru-* variables. Do not hard-code near-matches.',
-  'Controls are pill-shaped with a hairline border and a faint fill, not solid color blocks.',
+  'Controls are pill-shaped. Secondary controls have a hairline border and a faint fill; the one primary action in a view is solid, in the text color.',
   'Motion should feel unhurried. Honor prefers-reduced-motion everywhere.',
+  'Scrollbars are a thin pill in the text color at low opacity (22%, 40% on hover) on a transparent track. Style the look only; keep scrolling native.',
   'Keep interfaces quiet: one glow moment per view.',
 ]
 
@@ -259,7 +267,7 @@ export const voice = {
   name: [
     'In text, write Lotru with a capital L.',
     'Lowercase "lotru" exists only as the logo artwork.',
-    'Never write LOTRU, LoTru or Lotru Inc. in copy.',
+    'Never write LOTRU or LoTru. Use the legal name, Lotru Inc., only in legal lines such as the copyright notice.',
   ],
   titles: [
     'Keep titles short and concrete. Say what the thing is.',
@@ -280,4 +288,4 @@ export const voice = {
   },
 }
 
-export const contactPath = '/hello'
+export const contactPath = '/about'

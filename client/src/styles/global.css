@@ -1,0 +1,849 @@
+/* Site-wide styles. Colors, type, radii, spacing and motion come from the --lotru-*
+   tokens generated from src/brand/brand.data.js (injected by layouts/Base.astro). */
+
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/fredoka';
+@import './scrollbar.css';
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --gutter: clamp(16px, 4vw, 32px);
+  --measure: 1120px;
+  --header-h: 72px;
+  /* Tints of the text color, so they work on both themes. */
+  --hairline: color-mix(in srgb, var(--lotru-text) 8%, transparent);
+  --fill: color-mix(in srgb, var(--lotru-text) 4%, transparent);
+  --fill-hover: color-mix(in srgb, var(--lotru-text) 10%, transparent);
+  --border-strong: color-mix(in srgb, var(--lotru-text) 40%, transparent);
+}
+
+html {
+  background: var(--lotru-bg);
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  /* No background here: html paints the page. A body background would cover layers
+     placed behind the content with z-index: -1 (the stars around the ring). */
+  color: var(--lotru-text);
+  font-family: var(--lotru-font-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main {
+  flex: 1;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(242, 97, 143, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lotru-amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: 12px;
+  z-index: 10;
+  padding: 8px 16px;
+  border-radius: var(--lotru-radius-pill);
+  background: var(--lotru-surface);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- layout ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(64px, 10vw, 112px);
+}
+
+.section + .section {
+  padding-top: 0;
+}
+
+.page-head {
+  position: relative;
+  padding-block: clamp(56px, 10vw, 120px) clamp(40px, 6vw, 72px);
+}
+
+.page-head > * {
+  opacity: 0;
+  animation: rise var(--lotru-duration-entrance) var(--lotru-ease) forwards;
+}
+
+.page-head > :nth-child(2) { animation-delay: 120ms; }
+.page-head > :nth-child(3) { animation-delay: 240ms; }
+.page-head > :nth-child(4) { animation-delay: 360ms; }
+
+.grid {
+  display: grid;
+  gap: var(--lotru-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.split {
+  display: grid;
+  gap: clamp(32px, 6vw, 80px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: center;
+}
+
+/* ---------- type ---------- */
+
+.eyebrow {
+  display: block;
+  margin-bottom: var(--lotru-space-4);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--lotru-text-soft);
+}
+
+.display {
+  max-width: 18ch;
+  font-size: clamp(2.2rem, 5.4vw, 4.5rem);
+  font-weight: 620;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.heading {
+  max-width: 22ch;
+  font-size: clamp(1.6rem, 3.2vw, 2rem);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.subheading {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 40rem;
+  margin-top: var(--lotru-space-6);
+  font-size: clamp(1.06rem, 1.6vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--lotru-text-soft);
+  text-wrap: pretty;
+}
+
+.body-soft {
+  color: var(--lotru-text-soft);
+  text-wrap: pretty;
+}
+
+.small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* The one accent phrase per view: Fredoka with the Glow gradient. */
+.glow {
+  display: inline-block;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  font-family: var(--lotru-font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  background: var(--lotru-gradient-glow);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.section-head {
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.section-head .lead {
+  margin-top: var(--lotru-space-4);
+}
+
+/* ---------- controls ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.7em 1.35em;
+  border: 1px solid var(--lotru-border);
+  border-radius: var(--lotru-radius-pill);
+  background: var(--fill);
+  color: var(--lotru-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--lotru-duration-fast) var(--lotru-ease),
+    border-color var(--lotru-duration-fast) var(--lotru-ease);
+}
+
+.pill:hover,
+.pill:focus-visible {
+  background: var(--fill-hover);
+  border-color: var(--border-strong);
+}
+
+/* The one primary action in a view: solid, in the text color. */
+.pill-strong {
+  border-color: var(--lotru-text);
+  background: var(--lotru-text);
+  color: var(--lotru-bg);
+}
+
+.pill-strong:hover,
+.pill-strong:focus-visible {
+  border-color: color-mix(in srgb, var(--lotru-text) 84%, var(--lotru-bg));
+  background: color-mix(in srgb, var(--lotru-text) 84%, var(--lotru-bg));
+}
+
+.pill-small {
+  min-height: 36px;
+  padding: 0.5em 1.1em;
+  font-size: 0.875rem;
+}
+
+.text-link {
+  color: var(--lotru-text);
+  text-decoration: underline;
+  text-decoration-color: var(--lotru-border);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--lotru-duration-fast);
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.arrow-link::after {
+  content: '→';
+  transition: transform var(--lotru-duration-fast) var(--lotru-ease);
+}
+
+.arrow-link:hover::after {
+  transform: translateX(3px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lotru-space-3);
+  margin-top: var(--lotru-space-8);
+}
+
+/* ---------- surfaces ---------- */
+
+.card {
+  position: relative;
+  padding: clamp(24px, 3vw, 32px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--lotru-radius-md);
+  background: var(--lotru-surface);
+}
+
+.card p {
+  margin-top: var(--lotru-space-3);
+  color: var(--lotru-text-soft);
+  text-wrap: pretty;
+}
+
+.panel {
+  padding: clamp(28px, 5vw, 64px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--lotru-radius-lg);
+  background: var(--lotru-surface);
+}
+
+/* A small ring used as a list bullet / icon. Its colors belong to the logo. */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lotru-gradient-ring);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%);
+  mask: radial-gradient(circle, transparent 52%, #000 54%);
+}
+
+.rule {
+  height: 1px;
+  border: 0;
+  background: var(--hairline);
+}
+
+/* ---------- header ---------- */
+
+.site-header {
+  position: relative;
+  z-index: 3;
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lotru-space-6);
+  height: var(--header-h);
+}
+
+.brand-link {
+  display: block;
+  line-height: 0;
+  color: var(--lotru-text);
+}
+
+.brand-link svg {
+  height: 26px;
+  width: auto;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--lotru-space-2);
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--lotru-space-1);
+  list-style: none;
+}
+
+.nav-links a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--lotru-radius-pill);
+  color: var(--lotru-text-soft);
+  font-size: 0.94rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--lotru-duration-fast);
+}
+
+.nav-links a:hover,
+.nav-links a[aria-current='page'] {
+  color: var(--lotru-text);
+}
+
+/* "Company" dropdown */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--lotru-radius-pill);
+  color: var(--lotru-text-soft);
+  font-size: 0.94rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--lotru-duration-fast);
+}
+
+.dropdown-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.dropdown-trigger:hover,
+.dropdown-trigger.is-current,
+.dropdown[open] .dropdown-trigger {
+  color: var(--lotru-text);
+}
+
+.chevron {
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--lotru-duration-fast) var(--lotru-ease);
+}
+
+.dropdown[open] .chevron {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.dropdown-panel {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--lotru-border);
+  border-radius: var(--lotru-radius-md);
+  background: var(--lotru-surface);
+  list-style: none;
+  translate: -50% 0;
+  animation: dropdown var(--lotru-duration-fast) var(--lotru-ease);
+}
+
+@keyframes dropdown {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.nav-links .dropdown-panel a {
+  padding: 9px 14px;
+  border-radius: var(--lotru-radius-sm);
+  color: var(--lotru-text);
+}
+
+.nav-links .dropdown-panel a:hover,
+.nav-links .dropdown-panel a[aria-current='page'] {
+  background: var(--fill-hover);
+}
+
+.nav-cta {
+  margin-left: var(--lotru-space-2);
+}
+
+/* Small screens: the links fold into a menu; the waitlist button stays visible. */
+.menu {
+  display: none;
+  position: relative;
+}
+
+.menu summary {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-icon,
+.menu-icon::before {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--lotru-text);
+  transition: transform var(--lotru-duration-fast) var(--lotru-ease);
+}
+
+.menu-icon {
+  position: relative;
+  transform: translateY(-3px);
+}
+
+.menu-icon::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+}
+
+.menu[open] .menu-icon {
+  transform: translateY(0) rotate(45deg);
+}
+
+.menu[open] .menu-icon::before {
+  transform: translateY(-6px) rotate(-90deg);
+}
+
+.menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 200px;
+  padding: 8px;
+  border: 1px solid var(--lotru-border);
+  border-radius: var(--lotru-radius-md);
+  background: var(--lotru-surface);
+}
+
+.menu-panel ul {
+  list-style: none;
+}
+
+.menu-group {
+  margin: 8px 0 2px;
+  padding: 8px 14px 4px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lotru-text-soft);
+}
+
+.menu-panel a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: var(--lotru-radius-sm);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.menu-panel a:hover,
+.menu-panel a[aria-current='page'] {
+  background: var(--fill-hover);
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  .nav-cta {
+    margin-left: 0;
+  }
+}
+
+/* ---------- footer ---------- */
+
+/* One footer (components/Footer.astro), two arrangements. Desktop: the brand block
+   (logo, tagline, copyright) on the left, link columns on the right. Phones: the link
+   columns, then the logo, all centred. */
+
+.site-footer {
+  position: relative;
+  margin-top: clamp(48px, 8vw, 96px);
+  padding-block: 48px 40px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.875rem;
+}
+
+.footer-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.footer-brand {
+  order: -1; /* left on desktop, though it comes after the links in the page */
+}
+
+.footer-brand svg {
+  height: 22px;
+  width: auto;
+}
+
+.footer-tagline {
+  max-width: 26ch;
+  margin-top: 14px;
+  color: var(--lotru-text-soft);
+}
+
+.footer-legal {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  color: var(--lotru-text-soft);
+}
+
+.footer-cols {
+  display: flex;
+  gap: clamp(48px, 8vw, 112px);
+}
+
+.footer-col h2 {
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--lotru-text);
+}
+
+.footer-col ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.footer-col a {
+  color: var(--lotru-text-soft);
+  text-decoration: none;
+  transition: color var(--lotru-duration-fast);
+}
+
+.footer-col a:hover {
+  color: var(--lotru-text);
+}
+
+@media (max-width: 720px) {
+  .site-footer {
+    margin-top: 32px;
+    padding-block: 32px 28px;
+  }
+
+  .footer-grid {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .footer-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .footer-col h2 {
+    margin-bottom: 10px;
+  }
+
+  .footer-col a {
+    font-size: 0.95rem;
+  }
+
+  /* The logo, centred under the links. */
+  .footer-brand {
+    order: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .footer-brand svg {
+    height: 18px;
+  }
+
+  .footer-tagline,
+  .footer-legal {
+    display: none;
+  }
+}
+
+/* ---------- prose (blog posts, role descriptions) ---------- */
+
+.prose {
+  max-width: 68ch;
+  font-size: 1.06rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--lotru-text) 84%, transparent);
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--lotru-text);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.prose h2 {
+  margin-top: 2em;
+  font-size: 1.6rem;
+  font-weight: 620;
+}
+
+.prose h3 {
+  margin-top: 1.6em;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.prose a {
+  color: var(--lotru-text);
+  text-decoration-color: var(--lotru-border);
+  text-underline-offset: 0.2em;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--lotru-text-soft);
+}
+
+.prose blockquote {
+  padding-left: 1.1em;
+  border-left: 2px solid var(--lotru-border);
+  color: var(--lotru-text-soft);
+}
+
+.prose code {
+  padding: 0.15em 0.35em;
+  border-radius: 6px;
+  background: var(--fill-hover);
+  font-family: var(--lotru-font-mono);
+  font-size: 0.88em;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 18px 20px;
+  border-radius: var(--lotru-radius-md);
+  background: var(--lotru-surface) !important;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.prose img {
+  height: auto;
+  border-radius: var(--lotru-radius-md);
+}
+
+.prose hr {
+  height: 1px;
+  margin-block: 2.5em;
+  border: 0;
+  background: var(--hairline);
+}
+
+/* ---------- phones: tighter spacing ---------- */
+
+/* Desktop spacing scaled down reads as too airy on a phone. Closer to what most sites
+   use there: ~48px between sections, ~24px between groups, 8px between links. */
+@media (max-width: 600px) {
+  .section {
+    padding-block: 48px;
+  }
+
+  .page-head {
+    padding-block: 40px 28px;
+  }
+
+  .section-head {
+    margin-bottom: 24px;
+  }
+
+  .lead {
+    margin-top: 16px;
+  }
+
+  .actions {
+    margin-top: 24px;
+  }
+
+  .grid {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .panel {
+    padding: 24px;
+  }
+}
+
+
+/* ---------- motion ---------- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes fade {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

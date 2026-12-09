@@ -1,0 +1,77 @@
+---
+import Logo from './Logo.jsx'
+import { getPosts } from '../lib/content'
+
+const posts = await getPosts()
+const company = [
+  { href: '/about', label: 'About' },
+  { href: '/careers', label: 'Careers' },
+  ...(posts.length ? [{ href: '/blog', label: 'Blog' }] : []),
+]
+
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/'
+const isHere = (href: string) => here === href || here.startsWith(`${href}/`)
+const current = (href: string) => (isHere(href) ? 'page' : undefined)
+const inCompany = company.some((l) => isHere(l.href))
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-link" href="/" aria-label="Lotru home">
+      <Logo />
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="/merlin" aria-current={current('/merlin')}>Merlin</a></li>
+        <li>
+          <details class="dropdown" data-dropdown>
+            <summary class:list={['dropdown-trigger', { 'is-current': inCompany }]}>
+              Company <span class="chevron" aria-hidden="true"></span>
+            </summary>
+            <ul class="dropdown-panel">
+              {company.map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}
+            </ul>
+          </details>
+        </li>
+      </ul>
+      <a class="pill pill-strong pill-small nav-cta" href="/waitlist" aria-current={current('/waitlist')}>Join the waitlist</a>
+      <details class="menu" data-dropdown>
+        <summary aria-label="Menu"><span class="menu-icon"></span></summary>
+        <div class="menu-panel">
+          <ul>
+            <li><a href="/" aria-current={here === '/' ? 'page' : undefined}>Home</a></li>
+            <li><a href="/merlin" aria-current={current('/merlin')}>Merlin</a></li>
+          </ul>
+          <p class="menu-group">Company</p>
+          <ul>
+            {company.map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}</a></li>)}
+          </ul>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Close open menus on outside click, on Escape, or when keyboard focus leaves them.
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>('[data-dropdown]')]
+  document.addEventListener('click', (e) => {
+    for (const m of menus) if (m.open && !m.contains(e.target as Node)) m.open = false
+  })
+  for (const m of menus) {
+    m.addEventListener('focusout', (e) => {
+      // relatedTarget is where focus is going; null means it left the page or was a click
+      // on something unfocusable, which the click handler above covers.
+      const next = e.relatedTarget as Node | null
+      if (m.open && next && !m.contains(next)) m.open = false
+    })
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    for (const m of menus) {
+      if (!m.open) continue
+      m.open = false
+      m.querySelector('summary')?.focus()
+    }
+  })
+</script>

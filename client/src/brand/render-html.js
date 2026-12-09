@@ -1,6 +1,6 @@
 // Renders the static body of lotru.com/brand. All content is in the HTML itself, so agents
 // and no-JS clients read exactly what people see. brand.js only adds the theme toggle and copy.
-import geo from '../src/logo-geometry.json'
+import geo from '../components/logo-geometry.json'
 import * as b from './brand.data.js'
 import { esc, path, url, rgbText, hslText, contrast, contrastTable } from './lib.js'
 

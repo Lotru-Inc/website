@@ -1,0 +1,52 @@
+---
+import { render } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import Email from '../../components/Email.astro'
+import { getOpenRoles } from '../../lib/content'
+
+export async function getStaticPaths() {
+  const roles = await getOpenRoles()
+  return roles.map((role) => ({ params: { slug: role.id }, props: { role } }))
+}
+
+const { role } = Astro.props
+const { Content } = await render(role)
+const { title, summary, team, location, type, applyUrl } = role.data
+---
+
+<Base title={`${title}, Careers`} description={summary}>
+  <header class="page-head">
+    <div class="wrap">
+      <a class="eyebrow back" href="/careers#roles">Careers</a>
+      <h1 class="display">{title}</h1>
+      <p class="lead">{team} · {location} · {type}</p>
+      <p class="actions">
+        {
+          applyUrl ? (
+            <a class="pill pill-strong" href={applyUrl} rel="noopener">Apply</a>
+          ) : (
+            <Email class="pill pill-strong" label="Apply" subject={`Application: ${title}`} />
+          )
+        }
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .back {
+    text-decoration: none;
+  }
+
+  .back::before {
+    content: '← ';
+  }
+</style>

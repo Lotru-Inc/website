@@ -1,0 +1,134 @@
+---
+// A person's links (website, LinkedIn, X) as icons, styled to match CompanyLogos:
+// hovering one underlines it, fades the others, and shows a small label.
+// To support a new kind, add its single-colour icon to assets/social/ and an entry below.
+import website from '../assets/social/website.svg?raw'
+import linkedin from '../assets/social/linkedin.svg?raw'
+import x from '../assets/social/x.svg?raw'
+
+const KINDS = {
+  website: { label: 'Website', icon: website, scale: 1 },
+  linkedin: { label: 'LinkedIn', icon: linkedin, scale: 0.92 },
+  x: { label: 'X', icon: x, scale: 0.86 },
+}
+
+interface Props {
+  name: string
+  links: { kind: keyof typeof KINDS; href: string }[]
+}
+
+const { name, links } = Astro.props
+const items = links.map((l) => {
+  const kind = KINDS[l.kind]
+  if (!kind) throw new Error(`Unknown link kind "${l.kind}". Add it to SocialLinks.astro.`)
+  return { ...l, ...kind }
+})
+---
+
+<ul class="social" aria-label={`${name} online`}>
+  {
+    items.map((l) => (
+      <li>
+        <a
+          class="link"
+          href={l.href}
+          rel="noopener"
+          aria-label={`${name}’s ${l.label}`}
+          style={`--scale: ${l.scale}`}
+        >
+          <span class="icon" aria-hidden="true" set:html={l.icon} />
+          <span class="label" aria-hidden="true">
+            {l.label}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* Like the company logos, the icons touch and the spacing is padding, so moving
+     between them never crosses a gap. */
+  .social {
+    --pad: 10px;
+    display: flex;
+    align-items: center;
+    margin-inline: calc(-1 * var(--pad));
+    list-style: none;
+  }
+
+  .link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 44px;
+    padding-inline: var(--pad);
+    color: var(--lotru-text-soft);
+    text-decoration: none;
+    transition:
+      color var(--lotru-duration-fast) var(--lotru-ease),
+      opacity var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  .link:hover,
+  .link:focus-visible {
+    color: var(--lotru-text);
+  }
+
+  .social:has(.link:hover, .link:focus-visible) .link:not(:hover, :focus-visible) {
+    opacity: 0.3;
+  }
+
+  .icon {
+    position: relative;
+  }
+
+  .icon :global(svg) {
+    display: block;
+    width: calc(22px * var(--scale, 1));
+    height: calc(22px * var(--scale, 1));
+  }
+
+  .icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--lotru-gradient-glow);
+    transform: scaleX(0);
+    transition: transform var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  .link:hover .icon::after,
+  .link:focus-visible .icon::after {
+    transform: scaleX(1);
+  }
+
+  .label {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    padding: 4px 10px;
+    border: 1px solid var(--lotru-border);
+    border-radius: var(--lotru-radius-sm);
+    background: var(--lotru-bg);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    color: var(--lotru-text);
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    pointer-events: none;
+    transition:
+      opacity var(--lotru-duration-fast) var(--lotru-ease),
+      transform var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  .link:hover .label,
+  .link:focus-visible .label {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
