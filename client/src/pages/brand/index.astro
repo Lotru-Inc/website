@@ -5,6 +5,7 @@ import '../../brand/brand.css'
 import '../../styles/scrollbar.css'
 import { renderBody } from '../../brand/render-html.js'
 import { tokensCss } from '../../brand/render-data.js'
+import Analytics from '../../components/Analytics.astro'
 
 const body = renderBody()
 const tokens = tokensCss()
@@ -38,5 +39,6 @@ const tokens = tokensCss()
     <script>
       import '../../brand/brand.js'
     </script>
+    <Analytics />
   </body>
 </html>
