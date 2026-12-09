@@ -33,6 +33,12 @@ The route has a honeypot field and a small per-address brake, but no real rate l
 
 In `pnpm dev` without a key, sign-ups are logged to the terminal instead.
 
+## Analytics
+
+[PostHog](https://posthog.com) (US cloud) records pageviews, clicks, and two events from the waitlist forms: `waitlist_joined` and `waitlist_failed` (with the error). Session replay is off, and email addresses are never sent. The setup is in `src/lib/analytics.ts`.
+
+It runs only on the production deployment, and only when `POSTHOG_KEY` (the project API key) is set in the Vercel project. Local dev and preview deployments send nothing. Events go to `/ingest` on lotru.com, which `vercel.json` forwards to PostHog, so ad blockers don't drop them.
+
 ## Brand page
 
 `/brand` is deliberately unlinked from the site and marked `noindex`. Edit `client/src/brand/brand.data.js`: the page, `brand.md`, `brand.json`, `tokens.css` and `llms.txt` are all generated from it at build time. Logos and fonts are published from `client/public/brand/`. Its PNG downloads need Git LFS enabled in the Vercel project.

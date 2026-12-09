@@ -178,6 +178,8 @@ const statusId = `${id}-status`
 </style>
 
 <script>
+  import { track } from '../lib/analytics'
+
   const MESSAGES = {
     joined: 'You’re on the list. We’ll be in touch when Merlin is ready.',
     empty: 'Enter your email address to join.',
@@ -226,14 +228,18 @@ const statusId = `${id}-status`
         })
         const result = await res.json().catch(() => ({ ok: false, error: 'unavailable' }))
         if (result.ok) {
+          // Never send the address itself.
+          track('waitlist_joined')
           form.classList.add('is-done')
           say(MESSAGES.joined)
           // The field and button are now hidden: keep focus on the form.
           status.focus()
           return
         }
+        track('waitlist_failed', { error: String(result.error) })
         say(MESSAGES[result.error as keyof typeof MESSAGES] ?? MESSAGES.unavailable, 'error')
       } catch {
+        track('waitlist_failed', { error: 'network' })
         say(MESSAGES.unavailable, 'error')
       } finally {
         button.disabled = false
