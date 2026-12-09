@@ -13,18 +13,22 @@ const mark = "/brand/logos/lotru-mark-on-dark.svg";
 const day = [
     {
         time: "8:05 AM",
+        at: "08:05",
         text: "Your 9:00 with Dana moved to 10:30. The new invite came in overnight.",
     },
     {
         time: "1:40 PM",
+        at: "13:40",
         text: "A package was just left at the front door. It’s the one from Tuesday’s shipping email.",
     },
     {
         time: "6:15 PM",
+        at: "18:15",
         text: "The electric bill is due Friday, and it’s $38 higher than last month. Want to see why?",
     },
     {
         time: "11:02 PM",
+        at: "23:02",
         text: "The back door is still unlocked. Want me to lock it?",
     },
 ];
@@ -78,7 +82,7 @@ const faqs = [
     },
     {
         q: "Which AI model does it use?",
-        a: "Your choice! Merlin comes ready to go with optimized models to give you the best experience possible. Or bring your own API key, including local models through any OpenAI-compatible API, such as Ollama.",
+        a: "Your choice! Merlin comes ready to go with optimized models to give you the best experience possible. Or bring your own API key, or run a local model through any OpenAI-compatible API, such as Ollama.",
     },
     {
         q: "What stays on my device, and what leaves?",
@@ -105,8 +109,13 @@ const faqs = [
 >
     <script is:inline>
         // Sections rise in as they scroll into view, only when this script runs (so the page
-        // never hides content without JavaScript).
+        // never hides content without JavaScript). If the script that reveals them hasn't
+        // taken over within a few seconds (it failed, or is very slow to load), show
+        // everything rather than leave the page blank.
         document.documentElement.classList.add("reveal");
+        window.revealFallback = setTimeout(function () {
+            document.documentElement.classList.remove("reveal");
+        }, 4000);
     </script>
 
     <header class="m-hero">
@@ -158,7 +167,7 @@ const faqs = [
                             <p class="m-note-head">
                                 <img src={mark} width="20" height="20" alt="" />
                                 <span>Merlin</span>
-                                <time>{d.time}</time>
+                                <time datetime={d.at}>{d.time}</time>
                             </p>
                             <p>{d.text}</p>
                         </div>
@@ -214,7 +223,7 @@ const faqs = [
                     <circle r="3" class="spark spark-b">
                         <animateMotion
                             dur="3.2s"
-                            begin="1.6s"
+                            begin="-1.6s"
                             repeatCount="indefinite"
                             keyPoints="0;1"
                             keyTimes="0;1"
@@ -314,7 +323,6 @@ const faqs = [
             </div>
         </div>
     </section>
-</Base>
 
 <script>
     // Things you'd say to Merlin, appearing and fading at random. One bubble per row;
@@ -371,9 +379,10 @@ const faqs = [
             setTimeout(() => hide(b), HOLD);
         };
 
-        new IntersectionObserver(([e]) => {
+        // Several changes can arrive together; the last one is where things stand now.
+        new IntersectionObserver((entries) => {
             clearInterval(timer);
-            if (!e.isIntersecting) return;
+            if (!entries[entries.length - 1].isIntersecting) return;
             if (!started) start();
             else tick(); // coming back: fill an empty row straight away
             timer = window.setInterval(tick, EVERY);
@@ -383,36 +392,35 @@ const faqs = [
     // The privacy wires' sparks only travel while the diagram is on screen.
     const wires = document.querySelector<SVGSVGElement>(".vault-wires");
     if (wires) {
-        new IntersectionObserver(([e]) =>
-            e.isIntersecting
+        new IntersectionObserver((entries) =>
+            entries[entries.length - 1].isIntersecting
                 ? wires.unpauseAnimations()
                 : wires.pauseAnimations(),
         ).observe(wires);
     }
 
     // Reveal each marked block once as it scrolls into view.
-    const blocks = document.querySelectorAll("[data-reveal]");
-    if (!("IntersectionObserver" in window)) {
-        blocks.forEach((el) => el.classList.add("in"));
-    } else {
-        const io = new IntersectionObserver(
-            (entries) => {
-                for (const e of entries) {
-                    if (!e.isIntersecting) continue;
-                    e.target.classList.add("in");
-                    io.unobserve(e.target);
-                }
-            },
-            { rootMargin: "0px 0px -12% 0px" },
-        );
-        blocks.forEach((el) => io.observe(el));
-    }
+    const io = new IntersectionObserver(
+        (entries) => {
+            for (const e of entries) {
+                if (!e.isIntersecting) continue;
+                e.target.classList.add("in");
+                io.unobserve(e.target);
+            }
+        },
+        { rootMargin: "0px 0px -12% 0px" },
+    );
+    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+    // Revealing is in hand: call off the fallback set at the top of the page.
+    clearTimeout((window as { revealFallback?: number }).revealFallback);
 </script>
+</Base>
 
 <style>
-    /* ---- reveal on scroll ---- */
+    /* ---- reveal on scroll ----
+       On screen only: a printed page (or a saved PDF) shows everything. */
 
-    @media (prefers-reduced-motion: no-preference) {
+    @media screen and (prefers-reduced-motion: no-preference) {
         :global(html.reveal) [data-reveal] {
             opacity: 0;
             translate: 0 28px;

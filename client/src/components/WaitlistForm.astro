@@ -10,6 +10,7 @@ interface Props {
 
 const { label = 'Email address', showLabel = false, align = 'start' } = Astro.props
 const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
+const statusId = `${id}-status`
 ---
 
 <form class:list={['waitlist', `waitlist-${align}`]} method="post" action="/api/waitlist" data-waitlist novalidate>
@@ -29,10 +30,15 @@ const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
     />
     <button class="pill pill-strong waitlist-button" type="submit">Join the waitlist</button>
   </div>
+  <!-- A trap for bots, off screen. Its name and label mean nothing, so autofill and
+       password managers leave it alone for real people (see pages/api/waitlist.ts). -->
   <div class="waitlist-trap" aria-hidden="true">
-    <label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+    <label
+      >Leave this empty
+      <input type="text" name="lotru_hp" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" />
+    </label>
   </div>
-  <p class="waitlist-status small" role="status" aria-live="polite" data-status></p>
+  <p id={statusId} class="waitlist-status small" role="status" aria-live="polite" tabindex="-1" data-status></p>
   <p class="waitlist-note small">We’ll only email you about Merlin. Unsubscribe any time.</p>
 </form>
 
@@ -64,8 +70,11 @@ const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
     transition: border-color var(--lotru-duration-fast) var(--lotru-ease);
   }
 
-  .waitlist-row:focus-within {
+  /* The field has no outline of its own, so the whole row takes the site's focus ring. */
+  .waitlist-row:has(.waitlist-input:focus-visible) {
     border-color: var(--border-strong);
+    outline: 2px solid var(--lotru-amber);
+    outline-offset: 3px;
   }
 
   .waitlist-input {
@@ -115,6 +124,11 @@ const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
     margin-top: 0;
   }
 
+  /* Focused from the script after a sign-up, for screen readers; nothing to show. */
+  .waitlist-status:focus {
+    outline: none;
+  }
+
   .waitlist-status[data-tone='error'] {
     color: var(--lotru-coral);
   }
@@ -150,8 +164,15 @@ const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
       background: var(--fill);
     }
 
-    .waitlist-input:focus {
+    /* Stacked, the field is its own box, so it takes the ring itself. */
+    .waitlist-row:has(.waitlist-input:focus-visible) {
+      outline: none;
+    }
+
+    .waitlist-input:focus-visible {
       border-color: var(--border-strong);
+      outline: 2px solid var(--lotru-amber);
+      outline-offset: 3px;
     }
   }
 </style>
@@ -159,8 +180,10 @@ const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
 <script>
   const MESSAGES = {
     joined: 'You’re on the list. We’ll be in touch when Merlin is ready.',
+    empty: 'Enter your email address to join.',
     invalid: 'That email address doesn’t look right. Check it and try again.',
     unavailable: 'That didn’t go through on our end. Please try again in a moment.',
+    busy: 'That’s a lot of sign-ups from here. Please try again in a few minutes.',
   }
 
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-waitlist]')) {
@@ -168,15 +191,28 @@ const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
     const status = form.querySelector<HTMLElement>('[data-status]')!
 
+    // An error is tied to the field, so screen readers read it with the field.
     const say = (text: string, tone: 'ok' | 'error' = 'ok') => {
       status.textContent = text
       status.dataset.tone = tone
+      if (tone === 'error') {
+        input.setAttribute('aria-invalid', 'true')
+        input.setAttribute('aria-describedby', status.id)
+      } else {
+        input.removeAttribute('aria-invalid')
+        input.removeAttribute('aria-describedby')
+      }
     }
+
+    // The error goes once they start correcting the address.
+    input.addEventListener('input', () => {
+      if (status.dataset.tone === 'error') say('')
+    })
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault()
       if (!input.checkValidity()) {
-        say(MESSAGES.invalid, 'error')
+        say(input.value.trim() ? MESSAGES.invalid : MESSAGES.empty, 'error')
         input.focus()
         return
       }
@@ -192,6 +228,8 @@ const id = `waitlist-${Math.random().toString(36).slice(2, 8)}`
         if (result.ok) {
           form.classList.add('is-done')
           say(MESSAGES.joined)
+          // The field and button are now hidden: keep focus on the form.
+          status.focus()
           return
         }
         say(MESSAGES[result.error as keyof typeof MESSAGES] ?? MESSAGES.unavailable, 'error')

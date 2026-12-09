@@ -7,7 +7,8 @@
 // marks with a black or white wordmark beside a coloured element. `scale` evens out marks
 // that look small or large at the same height.
 //
-// Descriptions use each company's own wording, from its website or official materials.
+// Descriptions use each company's own wording, from its website or official materials,
+// and say what the company does rather than quote a mission statement, which can change.
 // The company name in the hover card links to `url`.
 
 import spacex from '../assets/companies/spacex.svg?raw'
@@ -36,7 +37,7 @@ export const COMPANIES = {
   tesla: {
     name: 'Tesla',
     url: 'https://www.tesla.com',
-    about: 'Tesla’s mission is to accelerate the world’s transition to sustainable energy.',
+    about: 'Tesla designs and manufactures electric vehicles and energy generation and storage systems.',
     logo: tesla,
     color: '#E31937',
     scale: 1.05,

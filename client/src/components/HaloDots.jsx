@@ -67,7 +67,6 @@ export default function HaloDots({ slotRef }) {
     const slot = slotRef.current
     const hero = canvas?.offsetParent
     if (!canvas || !slot || !hero) return
-    const look = LOOK
     const ctx = canvas.getContext('2d')
     // The ring's color where it reaches the stars: painted over them each frame, so a
     // star takes on the color of the part of the ring it is passing.
@@ -146,7 +145,7 @@ export default function HaloDots({ slotRef }) {
 
       // The tint: the ring's colors around the circle (from the top, as Ring.jsx draws
       // them), strongest at the ring and gone where its light no longer reaches.
-      const reach = rMin + look.tintUntil * 1.8 * (rMax - rMin)
+      const reach = rMin + LOOK.tintUntil * 1.8 * (rMax - rMin)
       tintSize = Math.ceil(reach * 2 + 4)
       tint.width = tint.height = Math.round(tintSize * dpr)
       tctx.setTransform(dpr, 0, 0, dpr, (tintSize / 2) * dpr, (tintSize / 2) * dpr)
@@ -167,13 +166,13 @@ export default function HaloDots({ slotRef }) {
 
     // How much of the ring's light reaches a star `t` of the way across the band: full at
     // the ring, easing to none by 1.8 x tintUntil, with no visible step.
-    const light = (t) => smooth(clamp01(1 - t / (look.tintUntil * 1.8)))
+    const light = (t) => smooth(clamp01(1 - t / (LOOK.tintUntil * 1.8)))
 
     const paint = () => {
       ctx.setTransform(dpr, 0, 0, dpr, (size / 2) * dpr, (size / 2) * dpr)
       ctx.globalCompositeOperation = 'source-over'
       ctx.clearRect(-size / 2, -size / 2, size, size)
-      ctx.fillStyle = `rgb(${look.ink})`
+      ctx.fillStyle = `rgb(${LOOK.ink})`
       const bent = lens.amount > 0.001
       const reach2 = (3.2 * LENS.radius) ** 2
       const span = 2 * rMax
@@ -190,12 +189,12 @@ export default function HaloDots({ slotRef }) {
         const share = STARS.keep[0] + (STARS.keep[1] - STARS.keep[0]) * smooth(t)
         const shown = clamp01((share - star.rank) / 0.08 + 0.5)
         if (shown <= 0) continue
-        let alpha = look.peak * (1 - t) ** 1.7 * (1 + (look.tintBoost - 1) * light(t)) * star.glint *
+        let alpha = LOOK.peak * (1 - t) ** 1.7 * (1 + (LOOK.tintBoost - 1) * light(t)) * star.glint *
           smooth(shown) *
           smooth(clamp01((dist - rMin) / STARS.melt)) *
           smooth(clamp01(Math.min(x - left, right - x) / EDGE_FADE))
         if (alpha < 0.01) continue
-        let r = (look.size[0] - (look.size[0] - look.size[1]) * t) * star.big
+        let r = (LOOK.size[0] - (LOOK.size[0] - LOOK.size[1]) * t) * star.big
         if (bent) {
           const dx = x - lens.x
           const dy = y - lens.y
@@ -289,8 +288,9 @@ export default function HaloDots({ slotRef }) {
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // Rest while scrolled out of view.
-    const io = still ? null : new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+    // Several changes can arrive together; the last one is where things stand now.
+    const io = still ? null : new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting
       if (visible && !raf && live) {
         lastDraw = performance.now()
         raf = requestAnimationFrame(frame)

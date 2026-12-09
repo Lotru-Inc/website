@@ -65,15 +65,20 @@ const founders = [
 >
     <script is:inline>
         // Chapters rise in as they scroll into view, only when this script runs (so the
-        // page never hides content without JavaScript).
+        // page never hides content without JavaScript). If the script that reveals them
+        // hasn't taken over within a few seconds (it failed, or is very slow to load),
+        // show everything rather than leave the page blank.
         document.documentElement.classList.add("reveal");
+        window.revealFallback = setTimeout(function () {
+            document.documentElement.classList.remove("reveal");
+        }, 4000);
     </script>
 
     <header class="page-head">
         <div class="wrap">
             <span class="eyebrow">About Lotru</span>
             <h1 class="display a-title">
-                We wanted assistants we can trust in our home.
+                We wanted an assistant we can trust in our home.
                 <span class="glow">So we’re building it.</span>
             </h1>
             <p class="lead">
@@ -184,7 +189,6 @@ const founders = [
             </div>
         </div>
     </section>
-</Base>
 
 <script>
     const chapters = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -201,6 +205,8 @@ const founders = [
         { rootMargin: "0px 0px -12% 0px" },
     );
     chapters.forEach((el) => io.observe(el));
+    // Revealing is in hand: call off the fallback set at the top of the page.
+    clearTimeout((window as { revealFallback?: number }).revealFallback);
 
     // The timeline fills as the page scrolls; a mark lights up once the fill reaches it.
     const timeline = document.querySelector<HTMLElement>(".timeline");
@@ -238,14 +244,18 @@ const founders = [
         };
         addEventListener("scroll", queue, { passive: true });
         addEventListener("resize", queue);
+        // The page can also shift under a still window (fonts, the photo loading).
+        new ResizeObserver(queue).observe(timeline);
         update();
     }
 </script>
+</Base>
 
 <style>
-    /* ---- reveal on scroll ---- */
+    /* ---- reveal on scroll ----
+       On screen only: a printed page (or a saved PDF) shows everything. */
 
-    @media (prefers-reduced-motion: no-preference) {
+    @media screen and (prefers-reduced-motion: no-preference) {
         :global(html.reveal) [data-reveal] {
             opacity: 0;
             translate: 0 28px;

@@ -8,7 +8,7 @@ const MERLIN_PATH = '/merlin'
 
 // Slow back-and-forth drift of the glow line's gradient: 12s each way, eased, starting
 // once the line has risen in. Runs on the ring's clock (see Ring `onFrame`).
-const SHIMMER_DELAY = 2.1
+const SHIMMER_DELAY = 0.8 // matches .tagline-glow's animation-delay in hero.css
 const SHIMMER_HALF_PERIOD = 12
 
 /**

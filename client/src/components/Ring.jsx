@@ -182,9 +182,12 @@ export default function Ring({ slotRef, control, onFrame }) {
     // `cx`/`cy` are in viewport px, for the pointer maths. The canvas itself is placed
     // in its positioned ancestor's px, so it scrolls with the page without lagging a
     // frame behind. Only touch the DOM when the ring has actually moved.
-    // Returns false while the ring and its glow are off-screen, so nothing is drawn.
+    // Returns false while the ring and its glow are hidden or off-screen, so nothing is
+    // drawn.
     const measure = () => {
       const rect = slotRef.current.getBoundingClientRect()
+      // Hidden (the Merlin page drops the ring on narrow screens): nothing to draw.
+      if (!rect.width) return false
       if (rect.width !== slotW) {
         slotW = rect.width
         layout()

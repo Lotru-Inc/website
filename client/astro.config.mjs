@@ -7,7 +7,18 @@ import vercel from '@astrojs/vercel'
 import { SITE } from './src/lib/site.js'
 import { brandFiles } from './src/brand/integration.js'
 
-const lanHosts = ['paloaltolin.home.alextac.com']
+// Extra hostnames the dev server answers to, for opening it from another device. They
+// are personal, so they come from DEV_ALLOWED_HOSTS (comma-separated) in an untracked
+// client/.env.local, not from this file.
+try {
+  process.loadEnvFile(new URL('./.env.local', import.meta.url))
+} catch {
+  // No .env.local: the dev server answers on localhost only.
+}
+const lanHosts = (process.env.DEV_ALLOWED_HOSTS ?? '')
+  .split(',')
+  .map((host) => host.trim())
+  .filter(Boolean)
 
 // Pages are static. Only routes that opt out with `export const prerender = false`
 // (the waitlist API) run as Vercel functions.
@@ -19,7 +30,8 @@ export default defineConfig({
   adapter: vercel(),
   env: {
     schema: {
-      // Waitlist sign-ups are stored as Resend contacts. Set both in the Vercel project.
+      // Waitlist sign-ups are stored as Resend contacts. Set the key in the Vercel project;
+      // without it, sign-ups fail in production.
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Optional: also add each sign-up to this Resend segment.
       RESEND_WAITLIST_SEGMENT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),

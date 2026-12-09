@@ -46,7 +46,7 @@ const WIDE_REACH = 0.47
 const NARROW_REACH = 0.44
 const NARROW_QUERY = '(max-width: 900px)'
 
-const FIRST_DELAY = 3200 // after the tagline and buttons have risen in
+const FIRST_DELAY = 2600 // after the tagline and buttons have risen in
 const HOLD = 4200 // one bubble's whole life, matching .bubble's animation
 const EDGE = 16 // keep bubbles this far from the viewport's sides
 

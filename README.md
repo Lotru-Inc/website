@@ -2,7 +2,9 @@
 
 lotru.com, built with [Astro](https://astro.build) and deployed on Vercel. The site lives in `client/`.
 
-Needs Node 24 (Astro 7 requires 22.23.4 or later) and pnpm. Run `pnpm dev`, or `pnpm build` to build into `client/.vercel/output`.
+Needs Node 24 (Astro 7 requires 22.23.4 or later) and pnpm. Install the dependencies once with `pnpm --dir client install`, then run `pnpm dev`, or `pnpm build` to build into `client/.vercel/output`.
+
+To open the dev server from another device, list its hostnames in an untracked `client/.env.local` as `DEV_ALLOWED_HOSTS=host1,host2`.
 
 PNG, JPG, and JPEG images are stored with Git LFS. Install Git LFS and run `git lfs install` before adding images; run `git lfs pull` to download existing images after cloning.
 
@@ -27,10 +29,12 @@ The forms post to `/api/waitlist` (`src/pages/api/waitlist.ts`), the only server
 - `RESEND_API_KEY` (required in production; without it, sign-ups fail with an error)
 - `RESEND_WAITLIST_SEGMENT_ID` (optional: also add each sign-up to this segment)
 
+The route has a honeypot field and a small per-address brake, but no real rate limit and no confirmation email. Add a rate limit rule for `/api/waitlist` in the Vercel firewall before driving traffic to it.
+
 In `pnpm dev` without a key, sign-ups are logged to the terminal instead.
 
 ## Brand page
 
 `/brand` is deliberately unlinked from the site and marked `noindex`. Edit `client/src/brand/brand.data.js`: the page, `brand.md`, `brand.json`, `tokens.css` and `llms.txt` are all generated from it at build time. Logos and fonts are published from `client/public/brand/`. Its PNG downloads need Git LFS enabled in the Vercel project.
 
-`brand/build_logo.py` regenerates the logo files and `brand/build_og.py` the social preview image (`client/public/og.png`).
+`brand/build_logo.py` regenerates the two wordmark SVGs and the geometry the site's `<Logo />` draws from. The PNG downloads and the standalone ring marks in `client/public/brand/logos/` are separate files: re-export them after changing the logo. `brand/build_og.py` builds the social preview image (`client/public/og.png`) from the wordmark PNG, so run it after that.

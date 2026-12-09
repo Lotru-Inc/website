@@ -6,4 +6,6 @@ client/node_modules/
 client/dist/
 pnpm-lock.yaml
 .astro/
+.env
+.env.*
 .vercel/

@@ -53,11 +53,19 @@ const inCompany = company.some((l) => isHere(l.href))
 </header>
 
 <script>
-  // Close open menus on outside click or Escape.
+  // Close open menus on outside click, on Escape, or when keyboard focus leaves them.
   const menus = [...document.querySelectorAll<HTMLDetailsElement>('[data-dropdown]')]
   document.addEventListener('click', (e) => {
     for (const m of menus) if (m.open && !m.contains(e.target as Node)) m.open = false
   })
+  for (const m of menus) {
+    m.addEventListener('focusout', (e) => {
+      // relatedTarget is where focus is going; null means it left the page or was a click
+      // on something unfocusable, which the click handler above covers.
+      const next = e.relatedTarget as Node | null
+      if (m.open && next && !m.contains(next)) m.open = false
+    })
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
     for (const m of menus) {

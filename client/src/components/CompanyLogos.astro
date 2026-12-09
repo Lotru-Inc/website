@@ -6,6 +6,7 @@
 // The card is in the HTML (only hidden visually), so screen readers read every company
 // without hovering. Keyboard users tab straight to each company's link, which opens its
 // card; the logo itself is focusable only by tap (tabindex -1), so phones can open it.
+// Escape closes an open card until the pointer or focus moves off that logo.
 import { getCompanies } from '../lib/companies'
 
 interface Props {
@@ -182,9 +183,38 @@ const companies = getCompanies(ids)
     pointer-events: auto;
   }
 
+  /* Closed with Escape (see the script below), whatever is hovering or focused. */
+  .logo[data-closed] .tip {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tip {
       transform: none;
     }
   }
 </style>
+
+<script>
+  // Escape closes the open card. It stays closed until the pointer and focus have both
+  // left that logo, so it doesn't spring back while the pointer rests there.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    for (const logo of document.querySelectorAll<HTMLElement>('.logos > .logo')) {
+      if (!logo.matches(':hover, :focus-within')) continue
+      logo.dataset.closed = ''
+      const reopen = () => {
+        // Runs before the browser updates :hover and focus, so check on the next frame.
+        requestAnimationFrame(() => {
+          if (logo.matches(':hover, :focus-within')) return
+          delete logo.dataset.closed
+          logo.removeEventListener('pointerleave', reopen)
+          logo.removeEventListener('focusout', reopen)
+        })
+      }
+      logo.addEventListener('pointerleave', reopen)
+      logo.addEventListener('focusout', reopen)
+    }
+  })
+</script>

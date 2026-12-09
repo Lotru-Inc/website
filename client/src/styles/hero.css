@@ -113,7 +113,7 @@
 
 .tagline-lead {
   color: var(--lotru-text);
-  animation-delay: 1.7s !important;
+  animation-delay: 0.5s !important;
 }
 
 .tagline-glow {
@@ -132,7 +132,7 @@
   color: transparent;
   /* The shimmer (background-position) is driven from the ring's frame loop in
      Hero.jsx, so it shares the ring's frame budget instead of repainting every vsync. */
-  animation-delay: 2.1s !important;
+  animation-delay: 0.8s !important;
 }
 
 .hero-lead {
@@ -143,7 +143,7 @@
   color: var(--lotru-text-soft);
   text-wrap: balance;
   opacity: 0;
-  animation: rise 1.6s var(--lotru-ease) 2.5s forwards;
+  animation: rise 1.6s var(--lotru-ease) 1.1s forwards;
 }
 
 .hero-actions {
@@ -153,7 +153,7 @@
   gap: var(--lotru-space-3);
   margin-top: clamp(20px, 3vh, 32px);
   opacity: 0;
-  animation: fade 2s var(--lotru-ease) 2.8s forwards;
+  animation: fade 1.2s var(--lotru-ease) 1.4s forwards;
 }
 
 @media (max-width: 600px) {

@@ -22,6 +22,9 @@ import WaitlistForm from "../../components/WaitlistForm.astro";
             <p id="try-again" class="try-again" role="alert">
                 That didn’t go through. Check your email address and try again.
             </p>
+            <p id="try-later" class="try-again" role="alert">
+                That didn’t go through on our end. Please try again in a moment.
+            </p>
             <div class="form">
                 <WaitlistForm label="Your email" showLabel />
             </div>
@@ -64,7 +67,8 @@ import WaitlistForm from "../../components/WaitlistForm.astro";
 </Base>
 
 <style>
-    /* Shown only when a no-JavaScript sign-up fails (the API redirects to #try-again). */
+    /* Shown only when a no-JavaScript sign-up fails: the API redirects to #try-again for
+       an address to correct, and to #try-later for a problem on our side. */
     .try-again {
         display: none;
         margin-top: var(--lotru-space-6);

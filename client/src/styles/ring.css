@@ -28,7 +28,6 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: opacity var(--lotru-duration-base) var(--lotru-ease);
 }
 
 
@@ -82,7 +81,7 @@
 
 /* ---------- the halo ---------- */
 
-/* Sunflower dots around the ring (HaloDots.jsx), behind the ring's canvas. */
+/* The field of stars around the ring (HaloDots.jsx), behind the ring's canvas. */
 .halo {
   position: absolute;
   z-index: -1;

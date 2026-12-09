@@ -35,7 +35,7 @@ body {
   display: flex;
   flex-direction: column;
   /* No background here: html paints the page. A body background would cover layers
-     placed behind the content with z-index: -1 (the hero's room glow). */
+     placed behind the content with z-index: -1 (the stars around the ring). */
   color: var(--lotru-text);
   font-family: var(--lotru-font-text);
   font-size: 1rem;
