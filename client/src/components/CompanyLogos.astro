@@ -1,0 +1,190 @@
+---
+// A row of company logos in their brand colours. Hovering or focusing one underlines
+// it, fades the rest, and opens a card saying what the company is, with its name linking
+// to the company's site. The card stays open while the pointer moves into it.
+//
+// The card is in the HTML (only hidden visually), so screen readers read every company
+// without hovering. Keyboard users tab straight to each company's link, which opens its
+// card; the logo itself is focusable only by tap (tabindex -1), so phones can open it.
+import { getCompanies } from '../lib/companies'
+
+interface Props {
+  ids: string[]
+  label?: string
+}
+
+const { ids, label = 'Previously at' } = Astro.props
+const companies = getCompanies(ids)
+---
+
+<ul class="logos" aria-label={label}>
+  {
+    companies.map((c) => (
+      <li
+        class="logo"
+        tabindex="-1"
+        style={`--scale: ${c.scale}${c.color ? `; --brand: ${c.color}` : ''}`}
+      >
+        <span class="mark" aria-hidden="true" set:html={c.logo} />
+        <span class="tip">
+          <a class="tip-name" href={c.url} rel="noopener">
+            {c.name}
+            <span aria-hidden="true">↗</span>
+          </a>
+          <span>{c.about}</span>
+        </span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* The logos touch, with the spacing made of padding, so moving the pointer from one
+     to the next never crosses a gap (which would briefly un-fade the row). The negative
+     margin keeps the first mark lined up with the text above. */
+  .logos {
+    --pad: clamp(14px, 2vw, 22px);
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--lotru-space-4);
+    margin-inline: calc(-1 * var(--pad));
+    list-style: none;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    padding-inline: var(--pad);
+    border-radius: var(--lotru-radius-sm);
+    color: var(--brand, var(--lotru-text));
+    cursor: default;
+    outline: none;
+    transition: opacity var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  /* While one logo is picked, the others step back. */
+  .logos:has(.logo:hover, .logo:focus-within) .logo:not(:hover, :focus-within) {
+    opacity: 0.3;
+  }
+
+  /* The picked logo gets a short underline in the brand gradient, like a selected tab.
+     It hangs off .mark, not .logo, so .logo stays unpositioned for the tooltip. */
+  .mark {
+    position: relative;
+  }
+
+  .mark::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--lotru-gradient-glow);
+    transform: scaleX(0);
+    transition: transform var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  .logo:hover .mark::after,
+  .logo:focus-within .mark::after {
+    transform: scaleX(1);
+  }
+
+  .mark :global(.ink) {
+    fill: var(--lotru-text);
+  }
+
+  .mark :global(svg) {
+    display: block;
+    width: auto;
+    height: calc(30px * var(--scale, 1));
+  }
+
+  /* On smaller screens the card spans the row above the logos, so it never runs off the
+     edge and moving straight up from any logo lands in it. */
+  .tip {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: calc(100% + 12px);
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--lotru-border);
+    border-radius: var(--lotru-radius-md);
+    background: var(--lotru-bg);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--lotru-text-soft);
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+    transition:
+      opacity var(--lotru-duration-fast) var(--lotru-ease),
+      transform var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  /* With room to spare, it sits right above the logo it describes. */
+  @media (min-width: 1100px) {
+    .logo {
+      position: relative;
+    }
+
+    .tip {
+      right: auto;
+      width: 300px;
+    }
+  }
+
+  /* Bridges the gap between logo and card, so the pointer can travel up into it. */
+  .tip::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 14px;
+  }
+
+  .tip-name {
+    justify-self: start;
+    font-weight: 600;
+    color: var(--lotru-text);
+    text-decoration: none;
+  }
+
+  .tip-name span {
+    margin-left: 2px;
+    color: var(--lotru-text-soft);
+    transition: color var(--lotru-duration-fast) var(--lotru-ease);
+  }
+
+  .tip-name:hover,
+  .tip-name:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .tip-name:hover span {
+    color: var(--lotru-text);
+  }
+
+  .logo:hover .tip,
+  .logo:focus-within .tip {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tip {
+      transform: none;
+    }
+  }
+</style>
